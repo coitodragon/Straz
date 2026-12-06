@@ -1,4 +1,4 @@
-package ru.strazoshop.app
+package ru.strazia.app
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
@@ -92,6 +92,7 @@ class MainActivity : ComponentActivity() {
             allowFileAccess = false
             allowContentAccess = true
             mediaPlaybackRequiresUserGesture = true
+            textZoom = 100                // крупный системный шрифт не ломает вёрстку
         }
         web.addJavascriptInterface(Bridge(), "AndroidBridge")
 
@@ -176,7 +177,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val OFFICIAL_CERT_SHA256 =
-            "84fe240eb86c07f413e785102b7009572b6f20e3fc9c8ff6902dfe1f0e3797b7"
+            "ec3fe647178172dc6818f4b0f41967e605ac77a9f2a79dbd43d3e2131bba8c30"
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -280,6 +281,10 @@ class MainActivity : ComponentActivity() {
                 cm.setPrimaryClip(ClipData.newPlainText("Стразия", text))
             }
         }
+
+        /** Реальная плотность экрана (точек на дюйм) — для показа схемы в натуральную величину. */
+        @JavascriptInterface
+        fun dpi(): Float = resources.displayMetrics.xdpi
 
         @JavascriptInterface
         fun version(): String = packageManager.getPackageInfo(packageName, 0).versionName ?: ""

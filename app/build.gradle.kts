@@ -4,20 +4,19 @@ plugins {
 }
 
 // Постоянный ключ подписи берётся из секретов GitHub (в репозитории его нет).
-// Без секретов сборка подписывается временным ключом, как раньше.
-val envStore = System.getenv("STRAZO_KEYSTORE")
-val envPass = System.getenv("STRAZO_KS_PASS")
+val envStore = System.getenv("STRAZIA_KEYSTORE")
+val envPass = System.getenv("STRAZIA_KS_PASS")
 
 android {
-    namespace = "ru.strazoshop.app"
+    namespace = "ru.strazia.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ru.strazoshop.app"
+        applicationId = "ru.strazia.app"
         minSdk = 29          // Android 10+: сохранение в «Загрузки» без разрешений
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.4.0"
+        versionCode = 6
+        versionName = "0.5.0"
     }
 
     signingConfigs {
@@ -25,7 +24,7 @@ android {
             create("strazo") {
                 storeFile = file(envStore)
                 storePassword = envPass
-                keyAlias = System.getenv("STRAZO_KEY_ALIAS") ?: "strazoshop"
+                keyAlias = "strazia"
                 keyPassword = envPass
             }
         }

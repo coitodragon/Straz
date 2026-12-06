@@ -1,7 +1,7 @@
 <resources>
     <color name="bg">#F4F2F0</color>
     <color name="ruby">#C2185B</color>
-    <style name="Theme.Strazoshop" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Strazia" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorAccent">@color/ruby</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

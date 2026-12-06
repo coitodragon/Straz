@@ -3,16 +3,16 @@ name: Сборка APK
 on:
   push:
     branches: [main]
-    tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      EXPECTED_CERT: ec3fe647178172dc6818f4b0f41967e605ac77a9f2a79dbd43d3e2131bba8c30
     steps:
       - uses: actions/checkout@v5
 
@@ -23,41 +23,36 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
-      - name: Магазинный ключ (если задан в секретах)
+      - name: Ключ подписи из секретов
         env:
-          KS_B64: ${{ secrets.STRAZO_KEYSTORE_B64 }}
-        if: ${{ env.KS_B64 != '' }}
+          KS_B64: ${{ secrets.STRAZIA_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.STRAZIA_KS_PASS }}
         run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then echo "::error::Нет секретов STRAZIA_KEYSTORE_B64 / STRAZIA_KS_PASS"; exit 1; fi
+          echo "Длина секрета ключа: ${#KS_B64} (должно быть 4624), пароля: ${#KS_PASS} (должно быть 32)"
           echo "$KS_B64" | base64 -d > app/release.jks
-          echo "STRAZO_KEYSTORE=release.jks" >> $GITHUB_ENV
+          keytool -list -keystore app/release.jks -storetype PKCS12 -storepass "$KS_PASS" >/dev/null || { echo "::error::Ключ или пароль не подходят — проверьте секреты"; exit 1; }
+          echo "STRAZIA_KEYSTORE=release.jks" >> $GITHUB_ENV
 
       - name: Сборка
         env:
-          STRAZO_KS_PASS: ${{ secrets.STRAZO_KS_PASS }}
+          STRAZIA_KS_PASS: ${{ secrets.STRAZIA_KS_PASS }}
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug assembleRelease
+          ./gradlew --no-daemon assembleRelease
+          rm -f app/release.jks
 
-      - name: Переименовать APK
+      - name: Проверка подписи
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk out/Strazoshop-debug.apk
           cp app/build/outputs/apk/release/app-release.apk out/Strazia.apk
-
-      - name: Отпечаток подписи
-        run: |
           AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
           FP=$($AS verify --print-certs out/Strazia.apk | grep -m1 'SHA-256' | awk '{print $NF}')
           echo "::notice title=Подпись APK::SHA-256 $FP"
+          [ "$FP" = "$EXPECTED_CERT" ] || { echo "::error::Подпись не совпадает с официальной"; exit 1; }
 
       - uses: actions/upload-artifact@v5
         with:
           name: Strazia-apk
-          path: out/*.apk
-
-      - name: Релиз по тегу
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: out/Strazia.apk
+          path: out/Strazia.apk
