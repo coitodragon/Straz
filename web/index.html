@@ -125,10 +125,10 @@ h3{font-size:13px;margin:4px 0 6px;color:var(--mut);font-weight:700}
    <div class="pv" id="pCost">
     <div class="tot" id="tot"></div>
     <div class="fl">
-     <label>Цена за 1 страз, ₽<input type="number" id="iPrice" step="0.01" min="0" inputmode="decimal"></label>
-     <label>Запас, %<input type="number" id="iSpare" step="1" min="0" inputmode="numeric"></label>
-     <label>Стразов в пакетике<input type="number" id="iBag" step="50" min="0" inputmode="numeric"></label>
-     <label>Холст и прочее, ₽<input type="number" id="iExtra" step="10" min="0" inputmode="decimal"></label>
+     <label>Цена за 1 страз, ₽<input type="text" id="iPrice" step="0.01" min="0" inputmode="decimal"></label>
+     <label>Запас, %<input type="text" id="iSpare" step="1" min="0" inputmode="numeric"></label>
+     <label>Стразов в пакетике<input type="text" id="iBag" step="50" min="0" inputmode="numeric"></label>
+     <label>Холст и прочее, ₽<input type="text" id="iExtra" step="10" min="0" inputmode="decimal"></label>
     </div>
     <p class="note">Свою цену для отдельного цвета задайте во вкладке «Цвета»: нажмите на цвет.</p>
     <div id="costList"></div>
@@ -217,7 +217,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <div class="ph"><div id="phBox"><div class="ph0">нет фото</div></div><div><label class="btn" style="width:100%">Выбрать фото<input type="file" id="iFile" accept="image/*" hidden></label><p class="note">Фото обрабатывается только на телефоне, никуда не отправляется.</p></div></div>
  <h3>Размер картины, см</h3>
  <div class="seg" id="segSize"></div>
- <div class="fl"><label>Ширина<input type="number" id="iW" min="5" max="150" inputmode="numeric"></label><label>Высота<input type="number" id="iH" min="5" max="150" inputmode="numeric"></label></div>
+ <div class="fl"><label>Ширина<input type="text" id="iW" min="5" max="150" inputmode="numeric"></label><label>Высота<input type="text" id="iH" min="5" max="150" inputmode="numeric"></label></div>
  <button class="chip" id="bAspect" style="margin:-4px 0 12px">Высота по пропорциям фото</button>
  <h3>Техника</h3>
  <div class="seg" id="segMulti"><button class="chip" data-v="0">Одноразмерные</button><button class="chip" data-v="1">Разноразмерные</button></div>
@@ -230,14 +230,14 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
   <div class="hrow"><h3 style="margin:0">Размер</h3><div class="seg sm"><button class="chip" data-u="ss">SS</button><button class="chip" data-u="mm">мм</button></div></div>
   <div class="seg" id="eSS"></div>
   <p class="note" id="eSSi"></p>
-  <div class="fl"><label>Свой размер, мм<input type="number" id="eMM" min="0.5" max="40" step="0.1" inputmode="decimal"></label><label id="lFrom">Ставить от яркости, %<input type="number" id="iFrom" min="0" max="100" step="1" inputmode="numeric"></label></div>
+  <div class="fl"><label>Свой размер, мм<input type="text" id="eMM" min="0.5" max="40" step="0.1" inputmode="decimal"></label><label id="lFrom">Ставить от яркости, %<input type="text" id="iFrom" min="0" max="100" step="1" inputmode="numeric"></label></div>
  </div>
  <label class="chk" id="lInv"><input type="checkbox" id="iInv"> Крупные стразы на тёмных местах</label>
  <div class="rng"><span>Цветов, макс.</span><input type="range" id="iK" min="2" max="80"><output id="oK"></output></div>
  <details id="adv"><summary>Ещё настройки: построение, палитра, фон, яркость</summary>
  <h3>Построение</h3>
  <div class="seg" id="segLay"><button class="chip" data-l="grid">Сетка</button><button class="chip" data-l="hexh">Соты горизонтальные</button><button class="chip" data-l="hexv">Соты вертикальные</button><button class="chip" data-l="rand">Вразнобой</button></div>
- <div class="fl"><label>Зазор между стразами, мм<input type="number" id="iGap" min="0" max="10" step="0.1" inputmode="decimal"></label><label>Палитра цветов<select id="iPal"><option value="dmc">DMC (алмазная мозаика)</option><option value="cr">Хрусталь (термо-стразы)</option></select></label></div>
+ <div class="fl"><label>Зазор между стразами, мм<input type="text" id="iGap" min="0" max="10" step="0.1" inputmode="decimal"></label><label>Палитра цветов<select id="iPal"><option value="dmc">DMC (алмазная мозаика)</option><option value="cr">Хрусталь (термо-стразы)</option></select></label></div>
  <h3>Ткань и фон</h3>
  <div class="seg" id="segBg"></div>
  <div class="hrow"><span class="lbl">Удалить фон фото</span><div class="seg sm" id="segCut"><button class="chip" data-c="0">Нет</button><button class="chip" data-c="1">Слабо</button><button class="chip" data-c="2">Сильно</button></div></div>
@@ -263,7 +263,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
   <button class="btn gh" id="cHl">Подсветить на схеме</button>
   <button class="btn gh" id="cDel">Убрать со схемы</button>
  </div>
- <div class="fl" style="margin-top:12px"><label>Своя цена за 1 страз, ₽<input type="number" id="cPrice" step="0.01" min="0" placeholder="общая" inputmode="decimal"></label></div>
+ <div class="fl" style="margin-top:12px"><label>Своя цена за 1 страз, ₽<input type="text" id="cPrice" step="0.01" min="0" placeholder="общая" inputmode="decimal"></label></div>
 </div></div>
 
 <div class="sheet" id="shStart"><div class="sh">
@@ -291,7 +291,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <div id="tryLightW" style="display:none"><div class="hrow"><span class="lbl">Откуда свет</span><div class="seg sm" id="tryLight"><button class="chip on" data-l="tl">Слева</button><button class="chip" data-l="t">Сверху</button><button class="chip" data-l="tr">Справа</button><button class="chip" data-l="f">Спереди</button></div></div></div>
  <canvas id="tryCv"></canvas>
  <p class="note" id="tryInfo"></p>
- <div class="hrow"><span class="lbl">Ширина рисунка, см</span><div class="stp"><button class="chip" id="tryMinus" aria-label="Меньше">−</button><input type="number" id="tryW" step="0.5" min="1" inputmode="decimal"><button class="chip" id="tryPlus" aria-label="Больше">+</button></div></div>
+ <div class="hrow"><span class="lbl">Ширина рисунка, см</span><div class="stp"><button class="chip" id="tryMinus" aria-label="Меньше">−</button><input type="text" id="tryW" step="0.5" min="1" inputmode="decimal"><button class="chip" id="tryPlus" aria-label="Больше">+</button></div></div>
  <div class="hrow"><span class="lbl">Размер одежды</span><div class="seg sm" id="trySz"></div></div>
  <h3>Цвет ткани</h3><div class="seg" id="tryBg"></div>
  <div class="acts"><button class="btn" id="tryRegen">Сделать схему этого размера</button><button class="btn sec" id="tryPng">Сохранить картинку</button></div>
@@ -304,7 +304,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <canvas id="tPrev"></canvas>
  <p class="note" id="tInfo"></p>
  <h3>Шрифт</h3><div class="seg" id="tFont"></div>
- <div class="hrow"><span class="lbl">Высота заглавных букв, см</span><input type="number" id="tH" step="0.5" min="0.5" inputmode="decimal" style="width:90px"></div>
+ <div class="hrow"><span class="lbl">Высота заглавных букв, см</span><input type="text" id="tH" step="0.5" min="0.5" inputmode="decimal" style="width:90px"></div>
  <div class="seg" id="tHq"><button class="chip" data-h="2">2</button><button class="chip" data-h="3">3</button><button class="chip" data-h="4">4</button><button class="chip" data-h="6">6</button><button class="chip" data-h="8">8</button><button class="chip" data-h="12">12</button></div>
  <h3>Как выложить</h3><div class="seg" id="tStyle"><button class="chip" data-s="fill">Сплошь</button><button class="chip" data-s="outline">Только контур</button><button class="chip" data-s="both">Контур другим цветом</button></div>
  <div class="acts"><button class="btn gh" id="tCol"></button><span id="tCol2w"><button class="btn gh" id="tCol2"></button></span></div>
@@ -320,7 +320,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
 <div class="sheet" id="shImp"><div class="sh">
  <div class="shh"><h2>Цвета и цены поставщика</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <p class="note">Скопируйте таблицу из Excel или Google Таблиц (или выгрузку магазина) и вставьте сюда. Колонки: артикул, название, цвет (#hex), размер (SS10 или 2,8 мм), цена, штук в упаковке, ссылка — подойдут любые из них, в любом порядке.</p>
- <div class="fl"><label>Название (магазин)<input type="text" id="impName" placeholder="Например, Ozon — Магазин страз"></label><label>Цена за упаковку из, шт<input type="number" id="impPack" min="0" inputmode="numeric" placeholder="если цена за упаковку"></label></div>
+ <div class="fl"><label>Название (магазин)<input type="text" id="impName" placeholder="Например, Ozon — Магазин страз"></label><label>Цена за упаковку из, шт<input type="text" id="impPack" min="0" inputmode="numeric" placeholder="если цена за упаковку"></label></div>
  <textarea id="impTxt" rows="6" placeholder="Артикул	Название	Цвет	Размер	Цена"></textarea>
  <div class="acts"><label class="btn gh">Открыть файл CSV<input type="file" id="impFile" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden></label><button class="btn gh" id="impSample">Показать пример</button></div>
  <div id="impOut"></div>
@@ -409,8 +409,8 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <div class="hrow"><h3 style="margin:0">Размер</h3><div class="seg sm"><button class="chip" data-u="ss">SS</button><button class="chip" data-u="mm">мм</button></div></div>
  <div class="seg" id="skSS"></div>
  <p class="note" id="skSSi"></p>
- <div class="fl"><label>Размер, мм<input type="number" id="skMM" min="0.5" max="40" step="0.1" inputmode="decimal"></label><label>Количество, шт<input type="number" id="skQty" min="1" step="1" inputmode="numeric"></label></div>
- <div class="fl"><label>Заплатили за пакет, ₽<input type="number" id="skPaid" min="0" step="1" inputmode="decimal"></label><label>Дата покупки<input type="text" id="skDate"></label></div>
+ <div class="fl"><label>Размер, мм<input type="text" id="skMM" min="0.5" max="40" step="0.1" inputmode="decimal"></label><label>Количество, шт<input type="text" id="skQty" min="1" step="1" inputmode="numeric"></label></div>
+ <div class="fl"><label>Заплатили за пакет, ₽<input type="text" id="skPaid" min="0" step="1" inputmode="decimal"></label><label>Дата покупки<input type="text" id="skDate"></label></div>
  <div class="acts"><button class="btn" id="skSave">Сохранить</button><button class="btn gh" id="skDel">Удалить</button></div>
 </div></div>
 
@@ -475,6 +475,9 @@ const SHAPES={circle:'Круг',drop:'Капля',tri:'Треугольник',h
 const KSIZES={sq:[2.5,3,4,5,6],sew:[5,6,8,10,12,14,18,20,25],fig:[3,4,5,6,8,10,12,14,18,20,25]};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let UNIT=ls.get('strazo.unit')||'ss';
+// дробные числа: можно вводить и через запятую, и через точку; показываем с запятой
+const nv=v=>{const n=+String(v).replace(/\s/g,'').replace(',','.');return isNaN(n)?0:n};
+const cnum=n=>n===''||n==null?'':String(n).replace('.',',');
 const num=v=>String(+(+v).toFixed(2)).replace('.',',');
 const ssOf=v=>{const e=SS.find(x=>Math.abs(x[1]-v)<.01);if(e)return e[0];let b=null,bd=1;for(const[n,a,c]of SSR){if(v>=a-.05&&v<=c+.05){const d=Math.abs(v-(a+c)/2);if(d<bd){bd=d;b=n}}}return b};
 const sizeTxt=v=>{const s=ssOf(v);return UNIT==='ss'&&s?s:num(v)+' мм'};
@@ -695,7 +698,7 @@ $('zFit').onclick=fit;
 function setTool(t){tool=t;document.querySelectorAll('.tl').forEach(b=>b.classList.toggle('on',b.dataset.t===t));stage.style.cursor=t==='pan'?'grab':'crosshair'}
 document.querySelectorAll('.tl[data-t]').forEach(b=>b.onclick=()=>{setTool(b.dataset.t);if((tool==='brush'||tool==='fill')&&!brushCode)toast('Сначала выберите цвет кисти (кружок внизу)');else if(tool==='erase')toast('Ведите пальцем по стразам — они сотрутся. Размер ластика: 1–9');else if(tool==='rect')toast('Проведите рамку — стразы внутри сотрутся (удобно для углов)')});
 document.querySelectorAll('#bsz button').forEach(b=>b.onclick=()=>{bsize=+b.dataset.s;document.querySelectorAll('#bsz button').forEach(x=>x.classList.toggle('on',x===b))});
-$('bslot').onchange=e=>{bslot=+e.target.value};
+$('bslot').onchange=e=>{bslot=nv(e.target.value)};
 function curUI(){const d=brushCode&&byCode(brushCode),sw=$('curSw');if(d){sw.style.background=rgb(d);const i=P.colors.findIndex(c=>c.code===brushCode);sw.textContent=i>=0?P.colors[i].sym:'';sw.style.color=txtOn(d);$('curCode').textContent=cname(brushCode)}else{sw.style.background='var(--line)';sw.textContent='';$('curCode').textContent='не выбран'}}
 $('cur').onclick=()=>openPick('Цвет кисти',brushCode?byCode(brushCode):null,code=>{brushCode=code;curUI();if(tool!=='fill')setTool('brush')});
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pv').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
@@ -705,7 +708,7 @@ function costOf(ci){let t=0;cs[ci].forEach((n,si)=>{if(n)t+=need(n)*priceCS(ci,s
 function needOf(ci){return cs[ci].reduce((s,n)=>s+(n?need(n):0),0)}
 function bySz(ci){return P.slots.length>1?cs[ci].map((n,si)=>n?sizeTxt(P.slots[si].mm)+': '+fmt(n):'').filter(Boolean).join(' · '):''}
 function slotsSummary(){return P.slots.map(slotTxt).join(', ')}
-function syncInputs(){$('iPrice').value=P.price;$('iSpare').value=P.spare;$('iBag').value=P.bag;$('iExtra').value=P.extra}
+function syncInputs(){$('iPrice').value=cnum(P.price);$('iSpare').value=cnum(P.spare);$('iBag').value=cnum(P.bag);$('iExtra').value=cnum(P.extra)}
 function renderPanels(){
  if(!P)return;const ord=P.colors.map((c,i)=>i).sort((a,b)=>counts[b]-counts[a]);
  $('legend').innerHTML=ord.map(i=>{const c=P.colors[i],bz=bySz(i);return`<button class="row${i===hl?' hl':''}" data-i="${i}">${swHTML(c,P.colors.indexOf(c))}<span><b>${esc(lbl(c))}</b><small>${fmt(counts[i])} шт · с запасом ${fmt(needOf(i))}${bz?' · '+esc(bz):''}${c.price!=null?' · своя цена':''}</small></span><span class="n">${rub(costOf(i))}</span></button>`}).join('');
@@ -714,7 +717,7 @@ function renderPanels(){
  $('tot').innerHTML=`<div class="big"><span>Итого стоимость</span><b>${rub(all)}</b></div><div><span>Страз</span><b>${fmt(tot)}</b></div><div><span>С запасом</span><b>${fmt(totN)}</b></div><div><span>Цветов</span><b>${P.colors.length}</b></div><div><span>Стразы, ₽</span><b>${rub(cost)}</b></div><div><span>Пакетов</span><b>${bags||'—'}</b></div><div><span>Размер, см</span><b>${wc.toFixed(1)}×${hc.toFixed(1)}</b></div>`;
  const ae=document.activeElement,inCost=ae&&ae.closest&&ae.closest('#pCost')&&ae.tagName==='INPUT';
  if(!inCost){
-  const szRows=P.slots.map((sl,si)=>{let n=0;cs.forEach(r=>n+=r[si]||0);return`<div class="row" style="cursor:default"><span class="sw" style="background:var(--bg);color:var(--ink)">${si+1}</span><span><b>${esc(slotTxt(sl))}</b><small>${fmt(n)} шт · с запасом ${fmt(need(n))}</small></span><input class="sp" type="number" step="0.01" min="0" inputmode="decimal" placeholder="₽/шт" data-si="${si}" value="${sl.price??''}" aria-label="Цена за 1 страз этого размера"></div>`}).join('');
+  const szRows=P.slots.map((sl,si)=>{let n=0;cs.forEach(r=>n+=r[si]||0);return`<div class="row" style="cursor:default"><span class="sw" style="background:var(--bg);color:var(--ink)">${si+1}</span><span><b>${esc(slotTxt(sl))}</b><small>${fmt(n)} шт · с запасом ${fmt(need(n))}</small></span><input class="sp" type="text" step="0.01" min="0" inputmode="decimal" placeholder="₽/шт" data-si="${si}" value="${cnum(sl.price??'')}" aria-label="Цена за 1 страз этого размера"></div>`}).join('');
   $('costList').innerHTML='<h3>По размерам (своя цена за 1 шт)</h3>'+szRows+'<h3 style="margin-top:12px">По цветам</h3>'+ord.map(i=>{const c=P.colors[i],n=needOf(i);return`<div class="row" style="cursor:default">${swHTML(c,P.colors.indexOf(c))}<span><b>${esc(lbl(c))}</b><small>${fmt(n)} шт${P.bag>0?' · '+cs[i].reduce((s,k)=>s+(k?Math.ceil(need(k)/P.bag):0),0)+' пак.':''}</small></span><span class="n">${rub(costOf(i))}</span></div>`}).join('');
   syncInputs()}
  $('info').textContent=`${P.cols}×${P.rows} мест, шаг ${num(P.pitch)} мм${P.gap?' (зазор '+num(P.gap)+' мм)':''}. Стразы: ${slotsSummary()}. Цвета подобраны по экранному оттенку — у разных производителей стразы могут немного отличаться.`;
@@ -726,8 +729,8 @@ function renderPanels(){
 let ver=0;
 function changed(){ver++;compact();dirty=true;req();renderPanels();curUI();save()}
 $('legend').onclick=e=>{const b=e.target.closest('.row');if(b)openCol(+b.dataset.i)};
-[['iPrice','price'],['iSpare','spare'],['iBag','bag'],['iExtra','extra']].forEach(([id,k])=>$(id).addEventListener('input',e=>{P[k]=e.target.value===''?0:+e.target.value;renderPanels();save()}));
-$('costList').addEventListener('input',e=>{const t=e.target.closest('.sp');if(!t)return;P.slots[+t.dataset.si].price=t.value===''?null:+t.value;renderPanels();save()});
+[['iPrice','price'],['iSpare','spare'],['iBag','bag'],['iExtra','extra']].forEach(([id,k])=>$(id).addEventListener('input',e=>{P[k]=e.target.value===''?0:nv(e.target.value);renderPanels();save()}));
+$('costList').addEventListener('input',e=>{const t=e.target.closest('.sp');if(!t)return;P.slots[+t.dataset.si].price=t.value===''?null:nv(t.value);renderPanels();save()});
 function setMode(m){mode=m;document.querySelectorAll('#segMode .chip,#vq button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));dirty=true;req()}
 document.querySelectorAll('#segMode .chip,#vq button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $('tOrig').onclick=e=>{showOrig=!showOrig;e.target.classList.toggle('on',showOrig);req()};
@@ -750,13 +753,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b
 const open=id=>$(id).classList.add('on'),close=id=>$(id).classList.remove('on');
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))s.classList.remove('on')}));
 let colI=-1;
-function openCol(i){colI=i;const c=P.colors[i];$('cSw').style.background=rgb(c);$('cSw').innerHTML=markSVG(mkOf(c,i),txtOn(c),22);$('cSw').style.color=txtOn(c);$('cTtl').textContent=lbl(c);const bz=bySz(i);$('cInfo').textContent=`${fmt(counts[i])} страз · ${(counts[i]/Math.max(1,totalStones())*100).toFixed(1)}% схемы${bz?' · '+bz:''}`;$('cPrice').value=c.price??'';$('cHl').textContent=hl===i?'Снять подсветку':'Подсветить на схеме';open('shCol')}
+function openCol(i){colI=i;const c=P.colors[i];$('cSw').style.background=rgb(c);$('cSw').innerHTML=markSVG(mkOf(c,i),txtOn(c),22);$('cSw').style.color=txtOn(c);$('cTtl').textContent=lbl(c);const bz=bySz(i);$('cInfo').textContent=`${fmt(counts[i])} страз · ${(counts[i]/Math.max(1,totalStones())*100).toFixed(1)}% схемы${bz?' · '+bz:''}`;$('cPrice').value=cnum(c.price??'');$('cHl').textContent=hl===i?'Снять подсветку':'Подсветить на схеме';open('shCol')}
 $('cBrush').onclick=()=>{brushCode=P.colors[colI].code;curUI();setTool('brush');close('shCol')};
 $('cRepl').onclick=()=>{const i=colI;close('shCol');openPick('Заменить '+lbl(P.colors[i])+' на…',P.colors[i],code=>{pushUndo();replaceColor(i,code);changed();toast('Цвет заменён')})};
 $('cMerge').onclick=()=>{const i=colI;close('shCol');openPick('Объединить '+lbl(P.colors[i])+' с…',P.colors[i],code=>{pushUndo();mergeInto(i,colorIdx(code));changed();toast('Цвета объединены')},true)};
 $('cHl').onclick=()=>{hl=hl===colI?-1:colI;dirty=true;req();renderPanels();close('shCol')};
 $('cDel').onclick=()=>{pushUndo();for(let k=0;k<P.cells.length;k++)if(P.cells[k]===colI)P.cells[k]=EMPTY;close('shCol');changed();toast('Эти места стали пустыми')};
-$('cPrice').addEventListener('input',e=>{P.colors[colI].price=e.target.value===''?null:+e.target.value;renderPanels();save()});
+$('cPrice').addEventListener('input',e=>{P.colors[colI].price=e.target.value===''?null:nv(e.target.value);renderPanels();save()});
 
 let pickCb=null,pickRef=null,pickOnly=false,pickPal='dmc';
 function openPick(t,ref,cb,only,pal){pickCb=cb;pickRef=ref;pickOnly=!!only;pickPal=pal||curPal();$('pkTtl').textContent=t;$('pkQ').value='';$('pkQ').placeholder=pickPal==='dmc'?'Номер DMC, например 310':'Название или артикул';$('pkQ').style.display=only?'none':'';renderPick();open('shPick')}
@@ -776,12 +779,12 @@ function edUI(p,sl,cb){
  if(hs)$(p+'Shape').innerHTML=Object.entries(SHAPES).map(([k,t])=>`<button class="chip${slotShape(sl)===k?' on':''}" data-s="${k}">${t}</button>`).join('');
  const list=sl.kind==='rd'?SS.map(s=>s[1]):KSIZES[sl.kind];
  $(p+'SS').innerHTML=list.map(v=>`<button class="chip${Math.abs(v-sl.mm)<.01?' on':''}" data-v="${v}">${sizeTxt(v)}</button>`).join('');
- const mi=$(p+'MM');if(document.activeElement!==mi)mi.value=sl.mm;
+ const mi=$(p+'MM');if(document.activeElement!==mi)mi.value=cnum(sl.mm);
  const ni=$(p+'SSi'),sn=sl.kind==='rd'?ssOf(sl.mm):null,rr=sn&&ssRange(sn);if(ni)ni.innerHTML=rr?`${sn}: у разных производителей ${num(rr[1])}–${num(rr[2])} мм. Шаг считаем по вашим стразам: <b>${num(sl.mm)} мм</b>. Если ваши другие — впишите размер ниже.`:'';
  $(p+'Kind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;sl.kind=b.dataset.k;if(hs===false&&(sl.kind==='sew'||sl.kind==='fig'))sl.shape=sl.shape&&sl.shape!=='circle'?sl.shape:'drop';const l=sl.kind==='rd'?SS.map(s=>s[1]):KSIZES[sl.kind];if(!l.some(v=>Math.abs(v-sl.mm)<.01))sl.mm=sl.kind==='rd'?2.8:l[Math.min(2,l.length-1)];cb()};
  $(p+'Shape').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sl.shape=b.dataset.s;cb()};
  $(p+'SS').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;sl.mm=+b.dataset.v;cb()};
- mi.oninput=()=>{const v=+String(mi.value).replace(',','.');if(v>=.5&&v<=40){const s0=sl.kind==='rd'?ssOf(sl.mm):null,r0=s0&&ssRange(s0);if(r0&&v>=r0[1]-.2&&v<=r0[2]+.2){SSOV[s0]=v;ls.set('strazo.ssmm',JSON.stringify(SSOV));SS=SSR.map(([n,a,b])=>[n,SSOV[n]||b])}sl.mm=v;cb()}};
+ mi.oninput=()=>{const v=nv(mi.value);if(v>=.5&&v<=40){const s0=sl.kind==='rd'?ssOf(sl.mm):null,r0=s0&&ssRange(s0);if(r0&&v>=r0[1]-.2&&v<=r0[2]+.2){SSOV[s0]=v;ls.set('strazo.ssmm',JSON.stringify(SSOV));SS=SSR.map(([n,a,b])=>[n,SSOV[n]||b])}sl.mm=v;cb()}};
  document.querySelectorAll('[data-u]').forEach(b=>b.classList.toggle('on',b.dataset.u===UNIT));
 }
 
@@ -791,7 +794,7 @@ const RNG=[['iK','oK','k'],['iBr','oBr','br'],['iCt','oCt','ct'],['iSt','oSt','s
 function autoFrom(){const l=S.mslots;l.sort((a,b)=>a.mm-b.mm);l.forEach((s,i)=>s.from=Math.round(i*100/l.length))}
 function newUI(){
  $('segSize').innerHTML=SIZES.map(([w,h])=>`<button class="chip" data-w="${w}" data-h="${h}">${w}×${h}</button>`).join('');
- if(document.activeElement!==$('iW'))$('iW').value=S.w;if(document.activeElement!==$('iH'))$('iH').value=S.h;
+ if(document.activeElement!==$('iW'))$('iW').value=cnum(S.w);if(document.activeElement!==$('iH'))$('iH').value=cnum(S.h);
  document.querySelectorAll('#segMulti .chip').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===!!S.multi));
  const sl=slotsOf(S);slotSel=Math.min(slotSel,sl.length-1);
  const m=!!S.multi;['slotList','bAddSlot','lFrom','lInv','mHint'].forEach(id=>$(id).style.display=m?'':'none');
@@ -799,7 +802,7 @@ function newUI(){
   if(document.activeElement!==$('iFrom'))$('iFrom').value=sl[slotSel].from||0;$('iInv').checked=!!S.inv}
  edUI('e',sl[slotSel],newUI);
  document.querySelectorAll('#segLay .chip').forEach(b=>b.classList.toggle('on',b.dataset.l===S.layout));
- if(document.activeElement!==$('iGap'))$('iGap').value=S.gap;if(!PALS[S.pal])S.pal='dmc';$('iPal').innerHTML=palOpts(S.pal);
+ if(document.activeElement!==$('iGap'))$('iGap').value=cnum(S.gap);if(!PALS[S.pal])S.pal='dmc';$('iPal').innerHTML=palOpts(S.pal);
  $('segBg').innerHTML=bgChips(S.bg,'new');
  document.querySelectorAll('#segCut .chip').forEach(b=>b.classList.toggle('on',+b.dataset.c===(+S.cut||0)));
  RNG.forEach(([i,o,k])=>{$(i).value=S[k]||0;$(o).textContent=S[k]||0});
@@ -808,20 +811,20 @@ function gInfo(){const sl=slotsOf(S),pitch=Math.max(...sl.map(s=>+s.mm))+(+S.gap
  $('gridInfo').textContent=`Шаг ${num(pitch)} мм · до ${fmt(c*r)} страз (${c}×${r}).${photo?'':' Сначала выберите фото.'}`;
  document.querySelectorAll('#segSize .chip').forEach(b=>b.classList.toggle('on',+b.dataset.w===S.w&&+b.dataset.h===S.h))}
 $('segSize').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.w=+b.dataset.w;S.h=+b.dataset.h;newUI()};
-$('iW').oninput=e=>{S.w=Math.max(3,Math.min(200,+e.target.value||3));gInfo()};$('iH').oninput=e=>{S.h=Math.max(3,Math.min(200,+e.target.value||3));gInfo()};
+$('iW').oninput=e=>{S.w=Math.max(3,Math.min(200,nv(e.target.value)||3));gInfo()};$('iH').oninput=e=>{S.h=Math.max(3,Math.min(200,nv(e.target.value)||3));gInfo()};
 $('iW').onblur=$('iH').onblur=newUI;
 $('bAspect').onclick=()=>{if(!photo)return toast('Сначала выберите фото');const a=(photo.naturalHeight||photo.height)/(photo.naturalWidth||photo.width);S.h=Math.round(S.w*a);newUI()};
 $('segMulti').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.multi=b.dataset.v==='1';slotSel=0;newUI()};
 $('slotList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){S.mslots.splice(+d.dataset.del,1);autoFrom();slotSel=0;newUI();return}const r=e.target.closest('.slot');if(r){slotSel=+r.dataset.i;newUI()}};
 $('bAddSlot').onclick=()=>{const l=S.mslots,last=l[l.length-1],nx=last.kind==='rd'?(SS.find(s=>s[1]>last.mm+.01)||SS[SS.length-1])[1]:(KSIZES[last.kind].find(v=>v>last.mm+.01)||last.mm+2);const ns={...last,mm:nx};l.push(ns);autoFrom();slotSel=l.indexOf(ns);newUI()};
-$('iFrom').oninput=e=>{const s=slotsOf(S)[slotSel];s.from=Math.max(0,Math.min(100,+e.target.value||0));const r=document.querySelector(`.slot[data-i="${slotSel}"] small`);if(r)r.textContent='от '+s.from+'%'};
+$('iFrom').oninput=e=>{const s=slotsOf(S)[slotSel];s.from=Math.max(0,Math.min(100,nv(e.target.value)||0));const r=document.querySelector(`.slot[data-i="${slotSel}"] small`);if(r)r.textContent='от '+s.from+'%'};
 $('iInv').onchange=e=>{S.inv=e.target.checked};
 $('segLay').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.layout=b.dataset.l;newUI()};
-$('iGap').oninput=e=>{S.gap=Math.max(0,Math.min(10,+String(e.target.value).replace(',','.')||0));gInfo()};
+$('iGap').oninput=e=>{S.gap=Math.max(0,Math.min(10,nv(e.target.value)||0));gInfo()};
 $('iPal').onchange=e=>{S.pal=e.target.value};
 $('segBg').onclick=e=>{const b=e.target.closest('[data-bg]');if(b){S.bg=b.dataset.bg;newUI()}};
 $('segCut').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.cut=+b.dataset.c;newUI()};
-RNG.forEach(([i,o,k])=>$(i).addEventListener('input',e=>{S[k]=+e.target.value;$(o).textContent=S[k]}));
+RNG.forEach(([i,o,k])=>$(i).addEventListener('input',e=>{S[k]=nv(e.target.value);$(o).textContent=S[k]}));
 function setPhoto(img){photo=img;$('phBox').innerHTML='';const t=document.createElement('img');t.src=img.src||img.toDataURL();t.alt='Выбранное фото';$('phBox').appendChild(t);newUI()}
 $('iFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{// уменьшаем крупные фото
  const m=1600,s=Math.min(1,m/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const im=new Image();im.onload=()=>setPhoto(im);im.src=c.toDataURL('image/jpeg',.88);URL.revokeObjectURL(img.src)};img.onerror=()=>toast('Не удалось открыть это фото');img.src=URL.createObjectURL(f);e.target.value=''};
@@ -854,7 +857,7 @@ function skUI(){if(!PALS[SK.pal])SK.pal='dmc';$('skPal').innerHTML=Object.keys(P
  $('skDel').style.display=SK._new?'none':'';$('skDel').textContent='Удалить';$('skTtl').textContent=SK._new?'Новый пакет':'Пакет на складе'}
 $('skPal').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;SK.pal=b.dataset.p;SK.code=null;skUI()};
 $('skCol').onclick=()=>openPick('Цвет пакета',SK.code?byCode(SK.code,SK.pal):null,code=>{SK.code=code;skUI()},false,SK.pal);
-$('skQty').oninput=e=>{SK.qty=Math.max(0,Math.round(+e.target.value||0))};$('skPaid').oninput=e=>{SK.paid=e.target.value===''?'':+e.target.value};$('skDate').oninput=e=>{SK.date=e.target.value};
+$('skQty').oninput=e=>{SK.qty=Math.max(0,Math.round(nv(e.target.value)||0))};$('skPaid').oninput=e=>{SK.paid=e.target.value===''?'':nv(e.target.value)};$('skDate').oninput=e=>{SK.date=e.target.value};
 $('skSave').onclick=()=>{if(!SK.code)return toast('Выберите цвет');if(!(SK.qty>0))return toast('Укажите количество');const a={...SK};delete a._new;if(!a.qty0||a.qty>a.qty0)a.qty0=a.qty;
  const i=STOCK.findIndex(x=>x.id===a.id);if(i>=0)STOCK[i]=a;else STOCK.push(a);saveStock();renderStock();close('shStock');toast('Склад обновлён')};
 $('skDel').onclick=()=>{if(Date.now()-skArm>4000){skArm=Date.now();$('skDel').textContent='Точно удалить? Нажмите ещё раз';return}STOCK=STOCK.filter(x=>x.id!==SK.id);saveStock();renderStock();close('shStock');toast('Пакет удалён')};
@@ -965,14 +968,14 @@ function drawTry(){if(!P)return;const d=window.devicePixelRatio||1;tc.width=tc.c
  tryG={dx,dy,dw:tw*k,dh:th*k,k};
  const sc=tw/wc,n=Math.round(totalStones()*sc*sc);let cost=0;P.colors.forEach((c,i)=>cost+=costOf(i));cost*=sc*sc;
  $('tryInfo').innerHTML=`Рисунок <b>${num(tw)}×${num(th)} см</b> · ≈ ${fmt(n)} страз · ≈ ${rub(cost)}${Math.abs(sc-1)>.03?'<br><span class="warn">Схема сделана на '+num(wc)+'×'+num(hc)+' см — нажмите «Сделать схему этого размера», чтобы пересчитать точно</span>':''}`;
- if(document.activeElement!==$('tryW'))$('tryW').value=+tw.toFixed(1);
+ if(document.activeElement!==$('tryW'))$('tryW').value=cnum(+tw.toFixed(1));
  $('tryRegen').style.display=Math.abs(sc-1)>.03&&photo?'':'none'}
 function openTry(){if(!P)return toast('Сначала сделайте схему');$('tryG').innerHTML=garmChips();$('trySz').innerHTML=Object.keys(GSIZE).map(s=>`<button class="chip${TRY.sz===s?' on':''}" data-s="${s}">${s}</button>`).join('');$('tryBg').innerHTML=bgChips(P.bg,'try');open('shTry');requestAnimationFrame(drawTry)}
 $('bTry').onclick=openTry;
 $('tryG').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;TRY.g=b.dataset.g;TRY.x=null;$('tryG').innerHTML=garmChips();drawTry()};
 $('trySz').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;TRY.sz=b.dataset.s;$('trySz').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));drawTry()};
 $('tryBg').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;P.bg=b.dataset.bg;$('tryBg').innerHTML=bgChips(P.bg,'try');dirty=true;req();save();bgUI();drawTry()};
-$('tryW').oninput=e=>{const v=+String(e.target.value).replace(',','.');if(v>=1&&v<=200){TRY.tw=v;drawTry()}};
+$('tryW').oninput=e=>{const v=nv(e.target.value);if(v>=1&&v<=200){TRY.tw=v;drawTry()}};
 $('tryMinus').onclick=()=>{TRY.tw=Math.max(2,Math.round((TRY.tw-1)*2)/2);drawTry()};$('tryPlus').onclick=()=>{TRY.tw=Math.min(200,Math.round((TRY.tw+1)*2)/2);drawTry()};
 let tdrag=null;
 tc.addEventListener('pointerdown',e=>{tc.setPointerCapture(e.pointerId);tdrag={x:e.clientX,y:e.clientY}});
@@ -1005,7 +1008,7 @@ function openText(newProj){if(!newProj&&!P)newProj=true;T.newProj=newProj;if(new
 function textUI(){const pal=textPal();
  if(document.activeElement!==$('tText'))$('tText').value=T.text;
  $('tFont').innerHTML=FONTS.map(f=>`<button class="chip${T.font===f[0]?' on':''}" data-f="${f[0]}" style="font-family:${f[1]};font-weight:${f[3]};font-style:${f[4]}">${f[2]}</button>`).join('');
- if(document.activeElement!==$('tH'))$('tH').value=T.h;
+ if(document.activeElement!==$('tH'))$('tH').value=cnum(T.h);
  document.querySelectorAll('#tHq .chip').forEach(b=>b.classList.toggle('on',+b.dataset.h===T.h));
  document.querySelectorAll('#tStyle .chip').forEach(b=>b.classList.toggle('on',b.dataset.s===T.style));
  const d1=byCode(T.code,pal),d2=byCode(T.code2,pal);$('tCol').innerHTML=`<span class="sw" style="background:${d1?rgb(d1):'#ccc'}"></span>${esc(cname(T.code,pal))}`;$('tCol2').innerHTML=`<span class="sw" style="background:${d2?rgb(d2):'#ccc'}"></span>${esc(cname(T.code2,pal))}`;
@@ -1028,7 +1031,7 @@ function textPreview(){const c=$('tPrev'),d=window.devicePixelRatio||1;c.width=c
  $('tInfo').innerHTML=`≈ ${fmt(n)} страз · ${num(wcm)}×${num(hcm)} см${m.hu<6?' · <span class="warn">мелко: буквы по '+Math.max(1,Math.round(m.hu))+' страза в высоту — увеличьте буквы или возьмите стразы мельче</span>':''}`}
 $('tText').oninput=e=>{T.text=e.target.value;textPreview()};
 $('tFont').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;T.font=b.dataset.f;textUI()};
-$('tH').oninput=e=>{const v=+String(e.target.value).replace(',','.');if(v>=.5&&v<=100){T.h=v;textUI()}};
+$('tH').oninput=e=>{const v=nv(e.target.value);if(v>=.5&&v<=100){T.h=v;textUI()}};
 $('tHq').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;T.h=+b.dataset.h;textUI()};
 $('tStyle').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;T.style=b.dataset.s;textUI()};
 $('tCol').onclick=()=>openPick('Цвет страз надписи',byCode(T.code,textPal()),c=>{T.code=c;textUI()},false,textPal());
@@ -1240,10 +1243,10 @@ function wzRender(){const st=WSTEPS[WZ.flow],k=st[WZ.i],b=$('wzBody');$('wzT').t
  else if(k==='tech'){b.innerHTML=`<div class="wgrid"><button class="wcard${!S.multi?' on':''}" data-m="0"><b>Одноразмерные</b><small>Все стразы одного размера. Проще и дешевле.</small></button><button class="wcard${S.multi?' on':''}" data-m="1"><b>Разноразмерные</b><small>На светлом — крупные, на тёмном — мелкие. Объёмнее, как портрет.</small></button></div>`+(S.multi?'<h3>Сколько размеров</h3><div class="seg">'+MPRE.map(([t,l],i)=>`<button class="chip${S.mslots.length===l.length?' on':''}" data-p="${i}">${t}: ${l.map(sizeTxt).join(', ')}</button>`).join('')+'</div>':'');
   b.onclick=e=>{const m=e.target.closest('[data-m]'),p=e.target.closest('[data-p]');if(m){S.multi=m.dataset.m==='1';wzRender()}if(p){S.mslots=MPRE[+p.dataset.p][1].map(mm=>({kind:'rd',mm}));autoFrom();wzRender()}}}
  else if(k==='stone'){if(S.multi){b.innerHTML=`<p>Размеры: <b>${S.mslots.map(s=>sizeTxt(s.mm)).join(', ')}</b>.</p><p class="note">Каждый размер ставится на свою яркость. Тонкая настройка — в «Все настройки».</p>`;b.onclick=null}
-  else{b.innerHTML='<div class="seg" id="wzKind"></div><div class="seg" id="wzShape"></div><div class="hrow"><h3 style="margin:0">Размер</h3><div class="seg sm"><button class="chip" data-u="ss">SS</button><button class="chip" data-u="mm">мм</button></div></div><div class="seg" id="wzSS"></div><p class="note" id="wzSSi"></p><div class="fl"><label id="wzMMl">Размер ваших страз, мм<input type="number" id="wzMM" min="0.5" max="40" step="0.1" inputmode="decimal"></label></div>';b.onclick=null;edUI('wz',S.slots[0],wzRender)}}
+  else{b.innerHTML='<div class="seg" id="wzKind"></div><div class="seg" id="wzShape"></div><div class="hrow"><h3 style="margin:0">Размер</h3><div class="seg sm"><button class="chip" data-u="ss">SS</button><button class="chip" data-u="mm">мм</button></div></div><div class="seg" id="wzSS"></div><p class="note" id="wzSSi"></p><div class="fl"><label id="wzMMl">Размер ваших страз, мм<input type="text" id="wzMM" min="0.5" max="40" step="0.1" inputmode="decimal"></label></div>';b.onclick=null;edUI('wz',S.slots[0],wzRender)}}
  else if(k==='colors'){const L=[2,3,4,5,6,8,10,12,16,24,30];b.innerHTML='<div class="wgrid c4">'+L.map(n=>`<button class="wcard${S.k===n?' on':''}" data-k="${n}"><b>${n}</b></button>`).join('')+`</div><p class="note">${WZ.flow==='wear'?'Для одежды обычно хватает 2–6 цветов: меньше цветов — чётче рисунок и дешевле.':'Для картины-мозаики обычно 20–30 цветов.'}</p>`;b.onclick=e=>{const x=e.target.closest('[data-k]');if(!x)return;S.k=+x.dataset.k;wzRender()}}
- else if(k==='size'){const{n,pitch}=wzEst();b.innerHTML=`<div class="fl"><label>Ширина, см<input type="number" id="wzW" value="${S.w}" min="2" max="200" inputmode="decimal"></label><label>Высота, см<input type="number" id="wzH" value="${S.h}" min="2" max="200" inputmode="decimal"></label></div><button class="chip" id="wzAsp">Высота по пропорциям фото</button><p class="note">Шаг ${num(pitch)} мм · до <b>${fmt(n)}</b> страз.${WZ.flow==='wear'?' Для «'+GARM[TRY.g].t+'» обычно до '+GARM[TRY.g].area[2]+'×'+GARM[TRY.g].area[3]+' см.':''} После создания можно примерить и поменять размер.</p>`;
-  const upd=()=>{const e2=wzEst();b.querySelector('.note b').textContent=fmt(e2.n)};$('wzW').oninput=e=>{S.w=Math.max(2,Math.min(200,+e.target.value||2));upd()};$('wzH').oninput=e=>{S.h=Math.max(2,Math.min(200,+e.target.value||2));upd()};$('wzAsp').onclick=()=>{if(!photo)return toast('Сначала выберите фото');S.h=Math.round(S.w*photo.naturalHeight/photo.naturalWidth);wzRender()};b.onclick=null}
+ else if(k==='size'){const{n,pitch}=wzEst();b.innerHTML=`<div class="fl"><label>Ширина, см<input type="text" id="wzW" value="${cnum(S.w)}" min="2" max="200" inputmode="decimal"></label><label>Высота, см<input type="text" id="wzH" value="${cnum(S.h)}" min="2" max="200" inputmode="decimal"></label></div><button class="chip" id="wzAsp">Высота по пропорциям фото</button><p class="note">Шаг ${num(pitch)} мм · до <b>${fmt(n)}</b> страз.${WZ.flow==='wear'?' Для «'+GARM[TRY.g].t+'» обычно до '+GARM[TRY.g].area[2]+'×'+GARM[TRY.g].area[3]+' см.':''} После создания можно примерить и поменять размер.</p>`;
+  const upd=()=>{const e2=wzEst();b.querySelector('.note b').textContent=fmt(e2.n)};$('wzW').oninput=e=>{S.w=Math.max(2,Math.min(200,nv(e.target.value)||2));upd()};$('wzH').oninput=e=>{S.h=Math.max(2,Math.min(200,nv(e.target.value)||2));upd()};$('wzAsp').onclick=()=>{if(!photo)return toast('Сначала выберите фото');S.h=Math.round(S.w*photo.naturalHeight/photo.naturalWidth);wzRender()};b.onclick=null}
  document.querySelectorAll('#wzBody [data-u]').forEach(x=>x.classList.toggle('on',x.dataset.u===UNIT))}
 $('wzBack').onclick=()=>{if(WZ.i>0){WZ.i--;wzRender()}};
 $('wzNext').onclick=async()=>{const st=WSTEPS[WZ.flow],k=st[WZ.i];if(k==='photo'&&!photo)return toast('Выберите фото или рисунок');
