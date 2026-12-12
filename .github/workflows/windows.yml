@@ -1,0 +1,45 @@
+name: Сборка для Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Страница (тот же код, что в Android)
+        run: |
+          rm -rf desktop/www && cp -r app/src/main/assets desktop/www
+          V=$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')
+          echo "Версия: $V"
+          cd desktop && npm pkg set version="$V"
+
+      - name: Сборка .exe
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win --publish never
+          ls -la dist
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Strazia-Windows
+          path: |
+            desktop/dist/Strazia-Setup.exe
+            desktop/dist/Strazia-Portable.exe

@@ -9,6 +9,7 @@
 - `web/index.html` — исходник (вся логика, HTML+JS, без зависимостей, работает офлайн).
 - `tools/build_web.py` — сжатие в `app/src/main/assets/index.html` (esbuild).
 - Android: `ru.strazia.app`, Kotlin, WebView + WebViewAssetLoader, minSdk 29, targetSdk 35.
+- Windows: `desktop/` — Electron, та же страница (`app/src/main/assets`) по адресу `strazia://app/`; мост `AndroidBridge` из `preload.js` (сохранение в «Загрузки\Strazia», «Показать в папке», копирование), Esc закрывает окна. Сборка `.github/workflows/windows.yml` → артефакт `Strazia-Windows` (`Strazia-Setup.exe`, `Strazia-Portable.exe`). Без цифровой подписи: Windows SmartScreen при первом запуске → «Подробнее» → «Выполнить в любом случае».
 - Сборка: GitHub Actions, секреты `STRAZIA_KEYSTORE_B64`, `STRAZIA_KS_PASS`; отпечаток сертификата сверяется с `EXPECTED_CERT` (и в приложении — `OFFICIAL_CERT_SHA256`).
 
 ## Математика

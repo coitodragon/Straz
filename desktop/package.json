@@ -1,0 +1,42 @@
+{
+  "name": "strazia",
+  "productName": "Стразия",
+  "version": "0.5.1",
+  "description": "Схемы из страз по фото",
+  "author": "Стразия (Strazia)",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "^37.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "ru.strazia.app",
+    "productName": "Стразия",
+    "copyright": "© 2026 Стразия (Strazia). Все права защищены.",
+    "files": ["main.js", "preload.js", "icon.png", "www/**/*"],
+    "asar": true,
+    "directories": { "output": "dist" },
+    "publish": null,
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Стразия",
+      "artifactName": "Strazia-Setup.${ext}",
+      "deleteAppDataOnUninstall": false,
+      "language": "1049"
+    },
+    "portable": { "artifactName": "Strazia-Portable.${ext}" }
+  }
+}
