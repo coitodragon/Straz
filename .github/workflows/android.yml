@@ -1,4 +1,4 @@
-name: Сборка APK
+name: Сборка (Android + Windows) и релиз
 
 on:
   push:
@@ -7,6 +7,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -56,3 +60,67 @@ jobs:
         with:
           name: Strazia-apk
           path: out/Strazia.apk
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Страница (тот же код, что в Android)
+        run: |
+          rm -rf desktop/www && cp -r app/src/main/assets desktop/www
+          V=$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')
+          echo "Версия: $V"
+          cd desktop && npm pkg set version="$V"
+
+      - name: Сборка .exe
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win --publish never
+          ls -la dist
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Strazia-Windows
+          path: |
+            desktop/dist/Strazia-Setup.exe
+            desktop/dist/Strazia-Portable.exe
+
+  release:
+    needs: [build, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Релиз build-N (постоянные ссылки releases/latest/download/…)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.run_number }}
+        run: |
+          cd out && ls -la
+          for f in Strazia.apk Strazia-Setup.exe Strazia-Portable.exe; do [ -f "$f" ] || { echo "::error::Нет файла $f"; exit 1; }; sha256sum "$f" | awk '{print $1}' > "$f.sha256"; done
+          cat > notes.md <<NOTES
+          Стразия, сборка $N (коммит ${GITHUB_SHA::7}).
+
+          - Android: Strazia.apk
+          - Windows: Strazia-Setup.exe (установщик) или Strazia-Portable.exe (без установки). SmartScreen: «Подробнее» → «Выполнить в любом случае».
+          NOTES
+          gh release create "build-$N" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Стразия — сборка $N" --notes-file notes.md --latest \
+            Strazia.apk Strazia.apk.sha256 Strazia-Setup.exe Strazia-Setup.exe.sha256 Strazia-Portable.exe Strazia-Portable.exe.sha256
+          echo "::notice title=Ссылки::https://github.com/$GITHUB_REPOSITORY/releases/latest"

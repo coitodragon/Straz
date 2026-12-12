@@ -9,7 +9,7 @@
 - `web/index.html` — исходник (вся логика, HTML+JS, без зависимостей, работает офлайн).
 - `tools/build_web.py` — сжатие в `app/src/main/assets/index.html` (esbuild).
 - Android: `ru.strazia.app`, Kotlin, WebView + WebViewAssetLoader, minSdk 29, targetSdk 35.
-- Windows: `desktop/` — Electron, та же страница (`app/src/main/assets`) по адресу `strazia://app/`; мост `AndroidBridge` из `preload.js` (сохранение в «Загрузки\Strazia», «Показать в папке», копирование), Esc закрывает окна. Сборка `.github/workflows/windows.yml` → артефакт `Strazia-Windows` (`Strazia-Setup.exe`, `Strazia-Portable.exe`). Без цифровой подписи: Windows SmartScreen при первом запуске → «Подробнее» → «Выполнить в любом случае».
+- Windows: `desktop/` — Electron, та же страница (`app/src/main/assets`) по адресу `strazia://app/`; мост `AndroidBridge` из `preload.js` (сохранение в «Загрузки\Strazia», «Показать в папке», копирование), Esc закрывает окна. Сборка — job `windows` в `.github/workflows/android.yml`. Без цифровой подписи: Windows SmartScreen при первом запуске → «Подробнее» → «Выполнить в любом случае».
 - Сборка: GitHub Actions, секреты `STRAZIA_KEYSTORE_B64`, `STRAZIA_KS_PASS`; отпечаток сертификата сверяется с `EXPECTED_CERT` (и в приложении — `OFFICIAL_CERT_SHA256`).
 
 ## Математика
@@ -29,3 +29,6 @@
 - Пошаговая воронка: что делаем → изделие → ткань → фото → одно-/разноразмерные → стразы → цвета → размер.
 - «Мои схемы» в localStorage + резервная копия в файл (Загрузки/Strazia).
 - Защита: проверка подписи APK, страница работает только внутри приложения, сжатый код, LICENSE «все права защищены».
+
+## Релизы
+Одна сборка (`android.yml`: jobs build, windows, release) → Release `build-N` (latest) с `Strazia.apk`, `Strazia-Setup.exe`, `Strazia-Portable.exe` и `.sha256`. Постоянные ссылки: `https://github.com/coitodragon/Straz/releases/latest/download/<файл>`. Если любая сборка красная — релиза нет.
