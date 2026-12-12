@@ -180,6 +180,8 @@ select{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radi
 .seg.sm{margin:0;flex-wrap:nowrap}.seg.sm .chip{min-height:34px;padding:0 11px;font-size:13px}
 .bgs{width:38px;height:38px;border-radius:50%;border:2px solid var(--line)}.bgs.on{outline:3px solid var(--acc);outline-offset:2px}
 input[type=color]{width:44px;height:40px;border:0;background:none;padding:0}
+.wstep{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px}.wstep b{font-size:18px;text-align:center;flex:1}.wstep .btn{width:56px;flex:none;font-size:22px;margin:0}
+.fixr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.fixr .sw{flex:none}.fixr span{flex:1;min-width:0}.fixr small{display:block;color:var(--mut);font-size:12px}.fixr em{font-style:normal;color:var(--acc);font-weight:700}.fixr .chip{flex:none}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:2px 0 12px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
 #vq{position:absolute;left:10px;top:10px;display:flex;background:var(--card);border-radius:12px;box-shadow:0 1px 4px #0003;overflow:hidden}
 #vq button{height:36px;padding:0 12px;font-size:13px;font-weight:700;color:var(--mut)}#vq button.on{background:var(--acc);color:#fff}
@@ -233,7 +235,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
   <div class="fl"><label>Свой размер, мм<input type="text" id="eMM" min="0.5" max="40" step="0.1" inputmode="decimal"></label><label id="lFrom">Ставить от яркости, %<input type="text" id="iFrom" min="0" max="100" step="1" inputmode="numeric"></label></div>
  </div>
  <label class="chk" id="lInv"><input type="checkbox" id="iInv"> Крупные стразы на тёмных местах</label>
- <div class="rng"><span>Цветов, макс.</span><input type="range" id="iK" min="2" max="80"><output id="oK"></output></div>
+ <div class="rng"><span>Цветов, макс.</span><input type="range" id="iK" min="1" max="80"><output id="oK"></output></div>
  <details id="adv"><summary>Ещё настройки: построение, палитра, фон, яркость</summary>
  <h3>Построение</h3>
  <div class="seg" id="segLay"><button class="chip" data-l="grid">Сетка</button><button class="chip" data-l="hexh">Соты горизонтальные</button><button class="chip" data-l="hexv">Соты вертикальные</button><button class="chip" data-l="rand">Вразнобой</button></div>
@@ -374,9 +376,16 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <div class="acts wzn"><button class="btn gh" id="wzBack">Назад</button><button class="btn" id="wzNext">Далее</button></div>
 </div></div>
 
+<div class="sheet" id="shFix"><div class="sh">
+ <div class="shh"><h2>Проверьте цвета</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <p class="note">Схема готова: <b id="fixInfo"></b>. Уберите лишние цвета — например, чёрный, если ткань чёрная. Или замените оттенок.</p>
+ <div id="fixList"></div>
+ <div class="acts wzn"><button class="btn gh" id="fixUndo">Отменить</button><button class="btn" id="fixOk">Готово</button></div>
+</div></div>
+
 <div class="sheet" id="shLib"><div class="sh">
  <div class="shh"><h2>Мои схемы</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
- <p class="note">Схемы хранятся в этом телефоне и сохраняются сами. Нажмите на схему, чтобы открыть.</p>
+ <p class="note">Схемы хранятся на этом устройстве и сохраняются сами. Нажмите на схему, чтобы открыть.</p>
  <div id="libList"></div>
  <div class="acts"><button class="btn sec" id="libCopy">Сохранить копию текущей</button></div>
  <h3>Резервная копия</h3>
@@ -471,7 +480,7 @@ let SSOV={};try{SSOV=JSON.parse(localStorage.getItem('strazo.ssmm'))||{}}catch(e
 let SS=SSR.map(([n,a,b])=>[n,SSOV[n]||b]);
 const ssRange=n=>SSR.find(x=>x[0]===n);
 const KINDS={rd:'Круглые',sq:'Квадратные',sew:'Пришивные',fig:'Фигурные'};
-const SHAPES={circle:'Круг',drop:'Капля',tri:'Треугольник',heart:'Сердце',star:'Звезда',oval:'Овал',nav:'Маркиз',square:'Квадрат'};
+const SHAPES={circle:'Круг',drop:'Капля',rect:'Прямоугольник',tri:'Треугольник',heart:'Сердце',star:'Звезда',oval:'Овал',nav:'Маркиз',square:'Квадрат'};
 const KSIZES={sq:[2.5,3,4,5,6],sew:[5,6,8,10,12,14,18,20,25],fig:[3,4,5,6,8,10,12,14,18,20,25]};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let UNIT=ls.get('strazo.unit')||'ss';
@@ -482,7 +491,8 @@ const num=v=>String(+(+v).toFixed(2)).replace('.',',');
 const ssOf=v=>{const e=SS.find(x=>Math.abs(x[1]-v)<.01);if(e)return e[0];let b=null,bd=1;for(const[n,a,c]of SSR){if(v>=a-.05&&v<=c+.05){const d=Math.abs(v-(a+c)/2);if(d<bd){bd=d;b=n}}}return b};
 const sizeTxt=v=>{const s=ssOf(v);return UNIT==='ss'&&s?s:num(v)+' мм'};
 const slotShape=sl=>sl.kind==='rd'?'circle':sl.kind==='sq'?'square':(sl.shape||'circle');
-const slotTxt=sl=>(sl.kind==='sew'||sl.kind==='fig'?SHAPES[slotShape(sl)]+(sl.kind==='sew'?' пришивн.':' фигурн.'):KINDS[sl.kind])+' '+sizeTxt(sl.mm);
+const slotTxt=sl=>(sl.kind==='sew'||sl.kind==='fig'?SHAPES[slotShape(sl)]+(sl.kind==='sew'?' пришивн.':' фигурн.'):KINDS[sl.kind])+' '+sizeTxt(sl.mm)+(+sl.rot&&slotShape(sl)!=='circle'?' · '+(+sl.rot)+'°':'');
+const slotRot=sl=>slotShape(sl)==='circle'?0:(+sl.rot||0)*Math.PI/180;
 const slotKey=sl=>slotShape(sl)+(sl.kind==='sew'?'s':'')+'|'+(+sl.mm).toFixed(2);
 const hex2=h=>{const n=parseInt(String(h).slice(1),16)||0;return{r:n>>16&255,g:n>>8&255,b:n&255}};
 const rgb=c=>`rgb(${c.r},${c.g},${c.b})`;
@@ -549,6 +559,7 @@ async function generate(img,opt,onp){
  adjust(d,opt.br,opt.ct,opt.st);xc.putImageData(id,0,0);
  const n=cols*rows,L=new Float32Array(n*3);
  for(let i=0;i<n;i++){const v=lab(d[i*4],d[i*4+1],d[i*4+2]);L[i*3]=v[0];L[i*3+1]=v[1];L[i*3+2]=v[2]}
+ if(opt.bw)for(let i=0;i<n;i++){L[i*3+1]=0;L[i*3+2]=0}
  const empty=new Uint8Array(n);
  // удаление фона фото: самый частый оттенок по краям, заливка от краёв
  if(opt.cut>0){const tol=(opt.cut===1?12:22)**2,B=[];for(let x=0;x<cols;x++)B.push(x,(rows-1)*cols+x);for(let y=1;y<rows-1;y++)B.push(y*cols,y*cols+cols-1);
@@ -571,7 +582,10 @@ async function generate(img,opt,onp){
  while(C.length<K){const c=C[C.length-1];let sum=0;for(let j=0;j<idx.length;j++){const i=idx[j]*3,dd=(L[i]-c[0])**2+(L[i+1]-c[1])**2+(L[i+2]-c[2])**2;if(dd<dist[j])dist[j]=dd;sum+=dist[j]}if(!sum)break;let t=R()*sum,j=0;for(;j<idx.length-1;j++){t-=dist[j];if(t<=0)break}const i=idx[j]*3;C.push([L[i],L[i+1],L[i+2]])}
  for(let it=0;it<10;it++){const acc=C.map(()=>[0,0,0,0]);for(let j=0;j<idx.length;j++){const i=idx[j]*3;let b=0,bd=1e18;for(let k=0;k<C.length;k++){const c=C[k],dd=(L[i]-c[0])**2+(L[i+1]-c[1])**2+(L[i+2]-c[2])**2;if(dd<bd){bd=dd;b=k}}const a=acc[b];a[0]+=L[i];a[1]+=L[i+1];a[2]+=L[i+2];a[3]++}for(let k=0;k<C.length;k++)if(acc[k][3])C[k]=[acc[k][0]/acc[k][3],acc[k][1]/acc[k][3],acc[k][2]/acc[k][3]];onp(.2+.5*(it+1)/10);await new Promise(r=>setTimeout(r))}
  // центры → ближайшие свободные цвета палитры
- const PL=PALS[opt.pal]||DMC,chosen=[],used=new Set();
+ let PL=PALS[opt.pal]||DMC;const chosen=[],used=new Set();
+ if(opt.bw){const ch=dm=>Math.hypot(dm.L[1],dm.L[2]),nt=PL.filter(dm=>ch(dm)<9);PL=nt.length>=K?nt:PL.slice().sort((a,b)=>ch(a)-ch(b)).slice(0,Math.max(K,6))}
+ if(K===1&&opt.bw){// один цвет: самый контрастный к ткани (на тёмной — светлый, на светлой — тёмный)
+  const bc=hex2(opt.bg),bL=lab(bc.r,bc.g,bc.b)[0],best=PL.slice().sort((a,b)=>Math.abs(b.L[0]-bL)-Math.abs(a.L[0]-bL))[0];C.length=0;C.push(best.L.slice())}
  for(const c of C){const s=PL.map(dm=>[d2(c,dm.L),dm]).sort((a,b)=>a[0]-b[0]);for(const[,dm]of s){if(!used.has(dm.code)){used.add(dm.code);chosen.push(dm);break}}}
  const cells=new Uint16Array(n);
  for(let i=0;i<n;i++){if(empty[i]){cells[i]=EMPTY;continue}const p=[L[i*3],L[i*3+1],L[i*3+2]];let b=0,bd=1e18;for(let k=0;k<chosen.length;k++){const dd=d2(p,chosen[k].L);if(dd<bd){bd=dd;b=k}}cells[i]=b}
@@ -606,7 +620,8 @@ new ResizeObserver(resize).observe(stage);
 function fit(){if(!P)return;const W=stage.clientWidth,H=stage.clientHeight,[ew,eh]=ext();V.s=Math.min(W/ew,H/eh)*.94;V.x=(W-ew*V.s)/2;V.y=(H-eh*V.s)/2;draw()}
 function buildBmp(md){const light=md==='sym'||md==='print',bg=hex2(P.bg),c=document.createElement('canvas');c.width=P.cols;c.height=P.rows;const x=c.getContext('2d'),im=x.createImageData(P.cols,P.rows),d=im.data;
  for(let i=0;i<P.cells.length;i++){const v=P.cells[i];let r=light?235:bg.r,g=light?235:bg.g,b=light?235:bg.b;if(v!==EMPTY){const c=P.colors[v];r=c.r;g=c.g;b=c.b;if(hl>=0&&v!==hl){r=r*.2+204;g=g*.2+204;b=b*.2+204}}d[i*4]=r;d[i*4+1]=g;d[i*4+2]=b;d[i*4+3]=255}x.putImageData(im,0,0);bmp=c;dirty=false}
-function shapePath(x,sh,X,Y,r){x.beginPath();switch(sh){
+function shapePath(x,sh,X,Y,r,rot){x.beginPath();if(rot){x.save();x.translate(X,Y);x.rotate(rot);X=0;Y=0}switch(sh){
+ case'rect':if(x.roundRect)x.roundRect(X-r*.5,Y-r,r,2*r,r*.12);else x.rect(X-r*.5,Y-r,r,2*r);break;
  case'square':if(x.roundRect)x.roundRect(X-r,Y-r,2*r,2*r,r*.22);else x.rect(X-r,Y-r,2*r,2*r);break;
  case'oval':x.ellipse(X,Y,r*.72,r,0,0,6.2832);break;
  case'nav':x.moveTo(X,Y-r);x.quadraticCurveTo(X+r*.95,Y,X,Y+r);x.quadraticCurveTo(X-r*.95,Y,X,Y-r);break;
@@ -614,7 +629,7 @@ function shapePath(x,sh,X,Y,r){x.beginPath();switch(sh){
  case'tri':x.moveTo(X,Y-r);x.lineTo(X+r*.95,Y+r*.72);x.lineTo(X-r*.95,Y+r*.72);x.closePath();break;
  case'heart':x.moveTo(X,Y+r*.9);x.bezierCurveTo(X-r*1.35,Y-r*.05,X-r*.6,Y-r*1.1,X,Y-r*.38);x.bezierCurveTo(X+r*.6,Y-r*1.1,X+r*1.35,Y-r*.05,X,Y+r*.9);break;
  case'star':for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;k?x.lineTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr):x.moveTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr)}x.closePath();break;
- default:x.arc(X,Y,r,0,6.2832)}}
+ default:x.arc(X,Y,r,0,6.2832)}if(rot)x.restore()}
 function drawStone(x,sl,c,X,Y,R,md,rot){const sh=slotShape(sl);
  if(rot){x.save();x.translate(X,Y);x.rotate(rot);X=0;Y=0}
  shapePath(x,sh,X,Y,R);
@@ -640,9 +655,9 @@ function drawScene(x,s,ox,oy,vw,vh,md,exp,noBg){
   const[px,py]=pos(X,y),cx0=ox+px*s,cy0=oy+py*s,c=P.colors[v],sl=P.slots[P.sz[i]]||P.slots[0],R=sl.mm/P.pitch*s/2;
   x.globalAlpha=hl>=0&&v!==hl?.18:1;
   if(tiny){x.fillStyle=rgb(c);const r=Math.max(R,.5);x.fillRect(cx0-r,cy0-r,2*r,2*r)}
-  else if(md==='sym'){x.fillStyle=rgb(c);if(grid)x.fillRect(ox+X*s,oy+y*s,s,s);else{shapePath(x,slotShape(sl),cx0,cy0,R);x.fill()}if(s>=9)drawMark(x,mkOf(c,v),cx0,cy0,Math.min(R,s/2)*.62,txtOn(c));if(P.slots.length>1&&s>=16){x.fillStyle=txtOn(c);x.fillText(P.sz[i]+1,cx0+R*.62,cy0+R*.62)}}
-  else if(md==='print'){x.strokeStyle='#8a8a8a';x.lineWidth=1;shapePath(x,slotShape(sl)==='square'?'square':'circle',cx0,cy0,Math.min(R,s*.47));x.stroke();if(s>=8)drawMark(x,mkOf(c,v),cx0,cy0,Math.min(R,s/2)*.6,'#111');if(P.slots.length>1&&s>=16){x.fillStyle='#111';x.fillText(P.sz[i]+1,cx0+R*.62,cy0+R*.62)}}
-  else{const rot=P.layout==='rand'&&slotShape(sl)!=='circle'?(hash(i+99)-.5)*1.4:0;drawStone(x,sl,c,cx0,cy0,R*shrink,cr?'crystal':'round',rot)}}
+  else if(md==='sym'){x.fillStyle=rgb(c);if(grid)x.fillRect(ox+X*s,oy+y*s,s,s);else{shapePath(x,slotShape(sl),cx0,cy0,R,slotRot(sl));x.fill()}if(s>=9)drawMark(x,mkOf(c,v),cx0,cy0,Math.min(R,s/2)*.62,txtOn(c));if(P.slots.length>1&&s>=16){x.fillStyle=txtOn(c);x.fillText(P.sz[i]+1,cx0+R*.62,cy0+R*.62)}}
+  else if(md==='print'){x.strokeStyle='#8a8a8a';x.lineWidth=1;shapePath(x,slotShape(sl),cx0,cy0,Math.min(R,s*.47),slotRot(sl));x.stroke();if(s>=8)drawMark(x,mkOf(c,v),cx0,cy0,Math.min(R,s/2)*.6,'#111');if(P.slots.length>1&&s>=16){x.fillStyle='#111';x.fillText(P.sz[i]+1,cx0+R*.62,cy0+R*.62)}}
+  else{const rot=slotRot(sl)+(P.layout==='rand'&&slotShape(sl)!=='circle'?(hash(i+99)-.5)*1.4:0);drawStone(x,sl,c,cx0,cy0,R*shrink,cr?'crystal':'round',rot)}}
  x.globalAlpha=1;
  if(light&&grid&&!tiny){x.strokeStyle='rgba(0,0,0,.15)';x.lineWidth=1;x.beginPath();for(let X=x0;X<=x1;X++){x.moveTo(ox+X*s,oy+y0*s);x.lineTo(ox+X*s,oy+y1*s)}for(let y=y0;y<=y1;y++){x.moveTo(ox+x0*s,oy+y*s);x.lineTo(ox+x1*s,oy+y*s)}x.stroke()}
 }
@@ -747,7 +762,7 @@ $('segBgV').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;P.bg=
 $('bCutBg').onclick=()=>{pushUndo();const n=cutBg();changed();toast(n?`Фон убран: ${fmt(n)} страз`:'Фон по краям не найден')};
 $('bFillBg').onclick=()=>openPick('Заполнить пустые места цветом',null,code=>{pushUndo();const n=fillEmpty(code);changed();toast(n?`Фон заменён: ${fmt(n)} страз`:'Пустых мест нет')});
 // SS / мм
-document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;UNIT=b.dataset.u;ls.set('strazo.unit',UNIT);newUI();if(P)renderPanels();if($('shStock').classList.contains('on'))skUI()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;UNIT=b.dataset.u;ls.set('strazo.unit',UNIT);newUI();if($('shWiz').classList.contains('on'))wzRender();if(P)renderPanels();if($('shStock').classList.contains('on'))skUI()});
 
 // листы
 const open=id=>$(id).classList.add('on'),close=id=>$(id).classList.remove('on');
@@ -920,8 +935,8 @@ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const k=b.d
 // ===== стартовый экран: три понятных пути =====
 let wearFlow=false;
 const PRESET={
- photo:{multi:false,slots:[{kind:'sq',mm:2.5}],layout:'grid',gap:0,pal:'dmc',bg:'#2b292c',skip:0,cut:0,k:30,w:30,h:40},
- wear:{multi:false,slots:[{kind:'rd',mm:2.9}],layout:'hexh',gap:0.2,pal:'cr',skip:12,cut:1,k:6}};
+ photo:{bw:false,inv:false,multi:false,slots:[{kind:'sq',mm:2.5}],layout:'grid',gap:0,pal:'dmc',bg:'#2b292c',skip:0,cut:0,k:30,w:30,h:40},
+ wear:{bw:false,inv:false,multi:false,slots:[{kind:'rd',mm:2.9}],layout:'hexh',gap:0.2,pal:'cr',skip:12,cut:1,k:6}};
 $('shStart').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;close('shStart');
  if(g==='photo'){openWiz('photo')}
  else if(g==='wear'){openWiz('wear')}
@@ -947,7 +962,19 @@ function openGarment(){$('gmItems').innerHTML=garmChips();$('gmBg').innerHTML=bg
 $('gmItems').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;TRY.g=b.dataset.g;$('gmItems').innerHTML=garmChips()};
 $('gmBg').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;S.bg=b.dataset.bg;$('gmBg').innerHTML=bgChips(S.bg,'gm')};
 $('gmGo').onclick=()=>{const a=GARM[TRY.g].area,bg=S.bg;S={...S,...PRESET.wear,bg,w:a[2],h:a[3]};TRY.x=null;TRY.tw=null;$('adv').open=false;close('shGarment');newUI();open('shNew');toast('Выберите фото или рисунок')};
-window.afterGen=()=>{if(wearFlow){wearFlow=false;TRY.x=null;TRY.tw=null;openTry()}};
+let fixAfter=false;
+window.afterGen=()=>{if(fixAfter){fixAfter=false;openFix();return}afterFix()};
+function afterFix(){if(wearFlow){wearFlow=false;TRY.x=null;TRY.tw=null;openTry()}}
+// ===== проверка цветов после создания: убрать (например цвет ткани) или заменить =====
+function openFix(){renderFix();open('shFix')}
+function renderFix(){const bl=lab(...Object.values(hex2(P.bg))),tot=Math.max(1,totalStones());
+ $('fixList').innerHTML=P.colors.map((c,i)=>{const near=d2(lab(c.r,c.g,c.b),bl)<18*18;return`<div class="fixr"><span class="sw" style="background:${rgb(c)};color:${txtOn(c)}">${markSVG(mkOf(c,i),txtOn(c),18)}</span><span><b>${esc(lbl(c))}</b><small>${fmt(counts[i])} шт · ${(counts[i]/tot*100).toFixed(1)}%${near?' · <em>как цвет ткани</em>':''}</small></span><button class="chip" data-fr="${i}">Заменить</button><button class="chip" data-fd="${i}">Убрать</button></div>`}).join('')||'<p class="note">Цветов не осталось.</p>';
+ $('fixInfo').textContent=`${fmt(totalStones())} страз, цветов: ${P.colors.length}`;$('fixUndo').disabled=!undo.length}
+$('fixList').onclick=e=>{const d=e.target.closest('[data-fd]'),r=e.target.closest('[data-fr]');
+ if(d){const i=+d.dataset.fd;if(P.colors.length<2)return toast('Это последний цвет');pushUndo();for(let k=0;k<P.cells.length;k++)if(P.cells[k]===i)P.cells[k]=EMPTY;changed();renderFix();toast('Цвет убран — эти места пустые')}
+ if(r){const i=+r.dataset.fr;openPick('Заменить '+lbl(P.colors[i])+' на…',P.colors[i],code=>{pushUndo();replaceColor(i,code);changed();renderFix();open('shFix')})}};
+$('fixUndo').onclick=()=>{if(!undo.length)return;redo.push(snap());restore(undo.pop());renderFix()};
+$('fixOk').onclick=()=>{close('shFix');afterFix()};
 
 // ===== примерка =====
 let tryImg=null,tryVer=-1,tryG=null;
@@ -1123,12 +1150,18 @@ async function textJpeg(lines,wmm,hmm,opt={}){const dpm=12,c=document.createElem
  let y=0;for(const[t,sz,wt]of lines){x.font=`${wt||600} ${sz*dpm}px StrMont,sans-serif`;x.fillText(t,0,y);y+=sz*dpm*1.35}
  if(opt.draw)opt.draw(x,dpm);
  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return{b:new Uint8Array(await bl.arrayBuffer()),w:c.width,h:c.height}}
+function shapePoly(sh){const P2=[],arc=(cx,cy,r,a0,a1,n)=>{for(let k=0;k<=n;k++){const a=a0+(a1-a0)*k/n;P2.push(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}};
+ switch(sh){case'square':return[-1,-1,1,-1,1,1,-1,1];case'rect':return[-.5,-1,.5,-1,.5,1,-.5,1];case'tri':return[0,-1,.95,.72,-.95,.72];
+  case'drop':P2.push(0,-1);arc(0,.36,.64,-.35,Math.PI+.35,14);return P2;case'oval':for(let k=0;k<24;k++){const a=k/24*6.2832;P2.push(Math.cos(a)*.72,Math.sin(a))}return P2;
+  case'nav':for(let k=0;k<=12;k++){const t=k/12;P2.push(.95*2*t*(1-t),-1+2*t)}for(let k=1;k<12;k++){const t=k/12;P2.push(-.95*2*t*(1-t),1-2*t)}return P2;
+  case'star':for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?.45:1;P2.push(Math.cos(a)*rr,Math.sin(a)*rr)}return P2;default:return null}}
 async function makePDF(colorMode){
  const PT=72/25.4,PW=595.28,PH=841.89,M=10,HEAD=14,FOOT=14,aw=210-2*M,ah=297-2*M-HEAD-FOOT;
  const[ew,eh]=ext(),Wmm=ew*P.pitch,Hmm=eh*P.pitch,nx=Math.ceil(Wmm/aw-1e-6),ny=Math.ceil(Hmm/ah-1e-6),total=nx*ny;
  const f=n=>(Math.round(n*100)/100).toString(),X=mmx=>mmx*PT,Y=mmy=>PH-mmy*PT;
  const circ=(cx,cy,r)=>{const k=.5523*r;return`${f(cx+r)} ${f(cy)} m ${f(cx+r)} ${f(cy+k)} ${f(cx+k)} ${f(cy+r)} ${f(cx)} ${f(cy+r)} c ${f(cx-k)} ${f(cy+r)} ${f(cx-r)} ${f(cy+k)} ${f(cx-r)} ${f(cy)} c ${f(cx-r)} ${f(cy-k)} ${f(cx-k)} ${f(cy-r)} ${f(cx)} ${f(cy-r)} c ${f(cx+k)} ${f(cy-r)} ${f(cx+r)} ${f(cy-k)} ${f(cx+r)} ${f(cy)} c`};
  const rgbp=c=>`${f(c.r/255)} ${f(c.g/255)} ${f(c.b/255)}`;
+ const shp=(sl,cx,cy,r)=>{const pts=shapePoly(slotShape(sl));if(!pts)return circ(cx,cy,r);const a=slotRot(sl),co=Math.cos(a),si=Math.sin(a);let o='';for(let j=0;j<pts.length;j+=2){const u=pts[j],w=pts[j+1],px=u*co-w*si,py=u*si+w*co;o+=`${f(cx+px*r)} ${f(cy-py*r)} ${j?'l':'m'} `}return o+'h'};
  function markPDF(k,cx,cy,r,dark){let o=`${dark?'0 0 0':'1 1 1'} RG ${dark?'0 0 0':'1 1 1'} rg ${f(Math.max(.3,r*.2))} w 1 J 1 j\n`;
   for(const m of markPrims(k)){if(m.t==='L')o+=`${f(cx+m.p[0]*r)} ${f(cy-m.p[1]*r)} m ${f(cx+m.p[2]*r)} ${f(cy-m.p[3]*r)} l S\n`;else if(m.t==='P'){for(let i=0;i<m.p.length;i+=2)o+=`${f(cx+m.p[i]*r)} ${f(cy-m.p[i+1]*r)} ${i?'l':'m'} `;o+=m.f?'h f\n':'h S\n'}else if(m.t==='C')o+=circ(cx+m.x*r,cy-m.y*r,m.r*r)+(m.f?' f\n':' S\n');else{const sz=r*1.3;o+=`BT /F1 ${f(sz)} Tf ${f(cx-sz*.34)} ${f(cy-sz*.36)} Td (${m.s}) Tj ET\n`}}return o}
  const pages=[];
@@ -1138,7 +1171,7 @@ async function makePDF(colorMode){
   const x1=(x0+aw)/P.pitch,y1=(y0+ah)/P.pitch;
   for(const i of cellsIn(x0/P.pitch,y0/P.pitch,x1,y1)){const v=P.cells[i];if(v===EMPTY)continue;const[px,py]=pos(i%P.cols,(i/P.cols)|0),mx=px*P.pitch,my=py*P.pitch;if(mx<x0||mx>=x0+aw||my<y0||my>=y0+ah)continue;
    const c=P.colors[v],sl=P.slots[P.sz[i]]||P.slots[0],r=sl.mm/2*PT,cx=X(mx+ox),cy=Y(my+oy),dark=colorMode?lab(c.r,c.g,c.b)[0]>55:true;
-   s+=colorMode?`${rgbp(c)} rg 0.45 G 0.25 w ${circ(cx,cy,r)} B\n`:`0.55 G 0.3 w ${circ(cx,cy,r)} S\n`;
+   s+=colorMode?`${rgbp(c)} rg 0.45 G 0.25 w ${shp(sl,cx,cy,r)} B\n`:`0.55 G 0.3 w ${shp(sl,cx,cy,r)} S\n`;
    s+=markPDF(mkOf(c,v),cx,cy,r*.72,dark);
    if(P.slots.length>1){const sz=r*.75;s+=`${dark?'0 0 0':'1 1 1'} rg BT /F1 ${f(sz)} Tf ${f(cx+r*.45)} ${f(cy-r*.95)} Td (${P.sz[i]+1}) Tj ET\n`}}
   // линейка 10 см для проверки масштаба
@@ -1227,12 +1260,59 @@ FABSET.try=h=>{if(!P)return;P.bg=h;$('tryBg').innerHTML=bgChips(P.bg,'try');dirt
 FABSET.text=h=>{T.bg=h;textUI()};
 FABSET.wz=h=>{S.bg=h;wzRender()};
 
-// ===== пошаговая воронка: что делаем → изделие → ткань → фото → техника → стразы → цвета → размер =====
+// ===== пошаговая воронка: изделие → ткань → цвета → стразы → фото → размер → проверка цветов =====
 let WZ={flow:'wear',i:0};
-const WSTEPS={wear:['item','fabric','photo','tech','stone','colors','size'],photo:['photo','size','stone','colors']};
-const WT={item:'На что наносим?',fabric:'Какая ткань?',photo:'Какой рисунок?',tech:'Одного размера или разные?',stone:'Какие стразы?',colors:'Сколько цветов?',size:'Какой размер рисунка?'};
+const WSTEPS={wear:['item','fabric','colors','stone','photo','size'],photo:['colors','stone','photo','size']};
+const WT={item:'На что наносим?',fabric:'Какая ткань?',photo:'Какой рисунок?',stone:'Какие стразы?',colors:'Какие цвета?',size:'Какой размер рисунка?'};
 const MPRE=[['2 размера',[2.1,2.9]],['3 размера',[2.1,2.9,4]],['4 размера',[2.1,2.9,4,4.8]]];
 function openWiz(flow){WZ={flow,i:0};wearFlow=flow==='wear';if(flow==='photo')S={...S,...PRESET.photo};else{const bg=S.bg;S={...S,...PRESET.wear,bg:bg==='#2b292c'?'#111111':bg}}wzRender();open('shWiz')}
+const WFORMS=[['rd','Круглые'],['sq','Квадратные'],['drop','Капли'],['rect','Прямоугольники'],['other','Другие фигуры']];
+const WOTHER=['heart','star','tri','oval','nav','circle'],WROT=[0,45,90,135,180,270];
+const wzList=sl=>sl.kind==='rd'?SS.map(x=>x[1]):KSIZES[sl.kind]||KSIZES.fig;
+const wzForm=sl=>sl.kind==='rd'?'rd':sl.kind==='sq'?'sq':sl.shape==='drop'||sl.shape==='rect'?sl.shape:'other';
+function wzTpl(){return S.multi?S.mslots[0]:S.slots[0]}
+function wzApply(f){const l=S.multi?S.mslots:[S.slots[0]];l.forEach(f)}
+const wzSz=(sl,v)=>sl.kind==='rd'?sizeTxt(v):num(v)+' мм';
+function wzStone(b){const m=!!S.multi,t=wzTpl(),fm=wzForm(t),hasRot=fm==='drop'||fm==='rect'||(fm==='other'&&slotShape(t)!=='circle'),list=wzList(t);
+ let h=`<div class="wgrid"><button class="wcard${!m?' on':''}" data-m="0"><b>Одноразмерные</b><small>Все стразы одного размера.</small></button><button class="wcard${m?' on':''}" data-m="1"><b>Разноразмерные</b><small>Размер по яркости — объёмно, как портрет.</small></button></div>`;
+ h+=`<h3>Форма</h3><div class="seg">${WFORMS.map(([k,tx])=>`<button class="chip${fm===k?' on':''}" data-f="${k}">${tx}</button>`).join('')}</div>`;
+ if(fm==='other')h+=`<div class="seg">${WOTHER.map(k=>`<button class="chip${slotShape(t)===k?' on':''}" data-sh="${k}">${SHAPES[k]}</button>`).join('')}</div>`;
+ if(hasRot)h+=`<h3>Поворот</h3><div class="seg">${WROT.map(a=>`<button class="chip${(+t.rot||0)===a?' on':''}" data-r="${a}">${a}°</button>`).join('')}</div><div class="fl"><label>Свой угол, °<input type="text" id="wzRot" value="${cnum(+t.rot||0)}" inputmode="decimal"></label></div>`;
+ h+=`<div class="hrow"><h3 style="margin:0">${m?'Размеры':'Размер'}</h3>${t.kind==='rd'?'<div class="seg sm"><button class="chip" data-u="ss">SS</button><button class="chip" data-u="mm">мм</button></div>':''}</div>`;
+ if(!m){const i=list.findIndex(v=>Math.abs(v-t.mm)<.01);
+  h+=`<div class="wstep"><button class="btn gh" data-j="-1" aria-label="Меньше">‹</button><b>${wzSz(t,t.mm)}${t.kind==='rd'&&UNIT==='ss'?' · '+num(t.mm)+' мм':''}</b><button class="btn gh" data-j="1" aria-label="Больше">›</button></div>`;
+  h+=`<div class="seg">${list.map(v=>`<button class="chip${Math.abs(v-t.mm)<.01?' on':''}" data-v="${v}">${wzSz(t,v)}</button>`).join('')}</div>`;
+  h+=`<div class="fl"><label>Свой размер, мм${fm==='rect'?' (длинная сторона)':''}<input type="text" id="wzMM" value="${i<0?cnum(t.mm):''}" placeholder="например 3,5" inputmode="decimal"></label></div>`}
+ else{const sel=S.mslots.map(x=>+x.mm);
+  h+=`<p class="note">Нажимайте размеры, чтобы добавить или убрать. Выбрано: <b>${sel.map(sizeTxt).join(', ')}</b></p>`;
+  h+=`<div class="seg">${[...new Set([...list,...sel])].sort((a,c)=>a-c).map(v=>`<button class="chip${sel.some(x=>Math.abs(x-v)<.01)?' on':''}" data-v="${v}">${wzSz(t,v)}</button>`).join('')}</div>`;
+  h+=`<div class="fl"><label>Свой размер, мм<input type="text" id="wzAddMM" placeholder="например 3,5" inputmode="decimal"></label></div><button class="chip" id="wzAdd">+ Добавить размер</button>`;
+  h+=`<h3>Где крупные</h3><div class="seg"><button class="chip${!S.inv?' on':''}" data-inv="0">На светлом</button><button class="chip${S.inv?' on':''}" data-inv="1">На тёмном</button></div><p class="note">Самые тёмные места остаются без страз — там видна ткань.</p>`}
+ b.innerHTML=h;
+ b.onclick=e=>{const g=a=>e.target.closest('['+a+']'),q=(a)=>g(a)&&g(a).getAttribute(a);let x;
+  if((x=q('data-m'))!==null){const was=wzTpl();S.multi=x==='1';if(S.multi&&S.mslots.length<2)S.mslots=MPRE[1][1].map(mm=>({kind:'rd',mm}));const nt=wzTpl();if(nt!==was){const{kind,shape,rot}=was;wzApply(sl=>{sl.kind=kind;sl.shape=shape;sl.rot=rot})}
+   if(S.multi&&WZ.flow==='photo')S.layout='hexh';if(S.multi)autoFrom();return wzStone(b)}
+  if((x=q('data-f'))){wzApply(sl=>{if(x==='rd'||x==='sq'){sl.kind=x;sl.shape=undefined}else{sl.kind='fig';sl.shape=x==='other'?'heart':x}const L=wzList(sl);if(!L.some(v=>Math.abs(v-sl.mm)<.01)){sl.mm=L.reduce((a,c)=>Math.abs(c-sl.mm)<Math.abs(a-sl.mm)?c:a,L[0])}});if(S.multi){const u=[];S.mslots=S.mslots.filter(sl=>{const k=sl.mm.toFixed(2);if(u.includes(k))return false;u.push(k);return true});if(S.mslots.length<2){const L=wzList(S.mslots[0]),j=L.findIndex(v=>v>S.mslots[0].mm+.01);S.mslots.push({...S.mslots[0],mm:L[j<0?L.length-1:j]})}autoFrom()}
+   if(WZ.flow==='photo'&&!S.multi)S.layout=x==='sq'?'grid':'hexh';return wzStone(b)}
+  if((x=q('data-sh'))){wzApply(sl=>sl.shape=x);return wzStone(b)}
+  if((x=q('data-r'))!==null){wzApply(sl=>sl.rot=+x);return wzStone(b)}
+  if((x=q('data-inv'))!==null){S.inv=x==='1';return wzStone(b)}
+  if((x=q('data-j'))){const L=wzList(t),i=L.findIndex(v=>v>=t.mm-.01);let j=+x>0?(Math.abs(L[i]-t.mm)<.01?i+1:i):(i<0?L.length-1:i-1);j=Math.max(0,Math.min(L.length-1,j));t.mm=L[j];return wzStone(b)}
+  if((x=q('data-v'))){const v=+x;if(!m){t.mm=v}else{const k=S.mslots.findIndex(sl=>Math.abs(sl.mm-v)<.01);if(k>=0){if(S.mslots.length<=2)return toast('Нужно хотя бы 2 размера');S.mslots.splice(k,1)}else S.mslots.push({...t,mm:v});autoFrom()}return wzStone(b)}
+  if(e.target.id==='wzAdd'){const v=nv($('wzAddMM').value);if(!(v>=.5&&v<=40))return toast('Впишите размер от 0,5 до 40 мм');if(S.mslots.some(sl=>Math.abs(sl.mm-v)<.01))return toast('Такой размер уже есть');S.mslots.push({...t,mm:v});autoFrom();return wzStone(b)}};
+ const ri=$('wzRot');if(ri)ri.onchange=()=>{const v=nv(ri.value);if(isFinite(v)){wzApply(sl=>sl.rot=((v%360)+360)%360);wzStone(b)}};
+ const mi=$('wzMM');if(mi)mi.onchange=()=>{const v=nv(mi.value);if(v>=.5&&v<=40){t.mm=v;wzStone(b)}else toast('Впишите размер от 0,5 до 40 мм')};
+ document.querySelectorAll('#wzBody [data-u]').forEach(x=>x.classList.toggle('on',x.dataset.u===UNIT))}
+function wzColors(b){const L=[1,2,3,4,5,6,8,10,12,16,24,30],wear=WZ.flow==='wear';
+ let h=`<div class="wgrid"><button class="wcard${!S.bw?' on':''}" data-bw="0"><b>Цветные</b><small>Цвета как на фото.</small></button><button class="wcard${S.bw?' on':''}" data-bw="1"><b>Чёрно-белые</b><small>Оттенки серого: хрусталь, серые, чёрные.</small></button></div>`;
+ h+=`<h3>Сколько цветов</h3><div class="wgrid c4">${L.map(n=>`<button class="wcard${S.k===n?' on':''}" data-k="${n}"><b>${n}</b></button>`).join('')}</div>`;
+ h+=`<div class="fl"><label>Своё число цветов<input type="text" id="wzK" value="${L.includes(S.k)?'':S.k}" placeholder="от 1 до 60" inputmode="numeric"></label></div>`;
+ if(wear)h+=`<label class="chk"><input type="checkbox" id="wzSkip"${S.skip>0?' checked':''}> Не класть стразы цвета ткани (например, чёрные на чёрной ткани)</label>`;
+ h+=`<p class="note">${S.k===1?'Один цвет — например, только хрусталь. С разноразмерными стразами получится портрет светом и тенью.':S.bw?'Для ЧБ-портрета обычно 1–4 оттенка.':wear?'Для одежды обычно хватает 2–6 цветов: меньше цветов — чётче рисунок и дешевле.':'Для картины-мозаики обычно 20–30 цветов.'} После создания цвета можно убрать или заменить.</p>`;
+ b.innerHTML=h;
+ b.onclick=e=>{const x=e.target.closest('[data-k]'),y=e.target.closest('[data-bw]');if(x){S.k=+x.dataset.k;wzColors(b)}if(y){S.bw=y.dataset.bw==='1';if(S.bw&&S.k>8)S.k=4;wzColors(b)}};
+ const ki=$('wzK');ki.onchange=()=>{const v=Math.round(nv(ki.value));if(v>=1&&v<=60){S.k=v;wzColors(b)}else toast('Впишите число от 1 до 60')};
+ const sk=$('wzSkip');if(sk)sk.onchange=()=>{S.skip=sk.checked?12:0}}
 function wzEst(){const sl=slotsOf(S),pitch=Math.max(...sl.map(s=>+s.mm))+(+S.gap||0),[c,r]=dims(S.w,S.h,S.layout,pitch);return{n:c*r,pitch}}
 function wzRender(){const st=WSTEPS[WZ.flow],k=st[WZ.i],b=$('wzBody');$('wzT').textContent=WT[k];$('wzN').textContent=`Шаг ${WZ.i+1} из ${st.length}`;$('wzBar').style.width=((WZ.i+1)/st.length*100)+'%';
  $('wzBack').style.visibility=WZ.i?'visible':'hidden';const last=WZ.i===st.length-1;$('wzNext').textContent=last?'Создать схему':'Далее';
@@ -1241,17 +1321,14 @@ function wzRender(){const st=WSTEPS[WZ.flow],k=st[WZ.i],b=$('wzBody');$('wzT').t
  else if(k==='photo'){b.innerHTML=`<label class="wphoto">${photo?`<img src="${photo.src}" alt="Выбранное фото">`:'<span>Нажмите, чтобы выбрать фото или рисунок</span>'}<input type="file" accept="image/*" id="wzFile" hidden></label><div class="hrow"><span class="lbl">Убрать фон фото</span><div class="seg sm">${[['0','Нет'],['1','Слабо'],['2','Сильно']].map(([v,t])=>`<button class="chip${+S.cut===+v?' on':''}" data-c="${v}">${t}</button>`).join('')}</div></div>`;
   $('wzFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const m=1400,s=Math.min(1,m/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const im=new Image();im.onload=()=>{setPhoto(im);if(WZ.flow==='photo'){const a=im.naturalHeight/im.naturalWidth;S.h=Math.round(S.w*a)}else{const ar=GARM[TRY.g].area,a=im.naturalHeight/im.naturalWidth;S.w=ar[2];S.h=Math.round(ar[2]*a);if(S.h>ar[3]){S.h=ar[3];S.w=Math.round(ar[3]/a)}}wzRender()};im.src=c.toDataURL('image/jpeg',.88);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f);e.target.value=''};
   b.onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;S.cut=+x.dataset.c;wzRender()}}
- else if(k==='tech'){b.innerHTML=`<div class="wgrid"><button class="wcard${!S.multi?' on':''}" data-m="0"><b>Одноразмерные</b><small>Все стразы одного размера. Проще и дешевле.</small></button><button class="wcard${S.multi?' on':''}" data-m="1"><b>Разноразмерные</b><small>На светлом — крупные, на тёмном — мелкие. Объёмнее, как портрет.</small></button></div>`+(S.multi?'<h3>Сколько размеров</h3><div class="seg">'+MPRE.map(([t,l],i)=>`<button class="chip${S.mslots.length===l.length?' on':''}" data-p="${i}">${t}: ${l.map(sizeTxt).join(', ')}</button>`).join('')+'</div>':'');
-  b.onclick=e=>{const m=e.target.closest('[data-m]'),p=e.target.closest('[data-p]');if(m){S.multi=m.dataset.m==='1';wzRender()}if(p){S.mslots=MPRE[+p.dataset.p][1].map(mm=>({kind:'rd',mm}));autoFrom();wzRender()}}}
- else if(k==='stone'){if(S.multi){b.innerHTML=`<p>Размеры: <b>${S.mslots.map(s=>sizeTxt(s.mm)).join(', ')}</b>.</p><p class="note">Каждый размер ставится на свою яркость. Тонкая настройка — в «Все настройки».</p>`;b.onclick=null}
-  else{b.innerHTML='<div class="seg" id="wzKind"></div><div class="seg" id="wzShape"></div><div class="hrow"><h3 style="margin:0">Размер</h3><div class="seg sm"><button class="chip" data-u="ss">SS</button><button class="chip" data-u="mm">мм</button></div></div><div class="seg" id="wzSS"></div><p class="note" id="wzSSi"></p><div class="fl"><label id="wzMMl">Размер ваших страз, мм<input type="text" id="wzMM" min="0.5" max="40" step="0.1" inputmode="decimal"></label></div>';b.onclick=null;edUI('wz',S.slots[0],wzRender)}}
- else if(k==='colors'){const L=[2,3,4,5,6,8,10,12,16,24,30];b.innerHTML='<div class="wgrid c4">'+L.map(n=>`<button class="wcard${S.k===n?' on':''}" data-k="${n}"><b>${n}</b></button>`).join('')+`</div><p class="note">${WZ.flow==='wear'?'Для одежды обычно хватает 2–6 цветов: меньше цветов — чётче рисунок и дешевле.':'Для картины-мозаики обычно 20–30 цветов.'}</p>`;b.onclick=e=>{const x=e.target.closest('[data-k]');if(!x)return;S.k=+x.dataset.k;wzRender()}}
+ else if(k==='stone')wzStone(b);
+ else if(k==='colors')wzColors(b);
  else if(k==='size'){const{n,pitch}=wzEst();b.innerHTML=`<div class="fl"><label>Ширина, см<input type="text" id="wzW" value="${cnum(S.w)}" min="2" max="200" inputmode="decimal"></label><label>Высота, см<input type="text" id="wzH" value="${cnum(S.h)}" min="2" max="200" inputmode="decimal"></label></div><button class="chip" id="wzAsp">Высота по пропорциям фото</button><p class="note">Шаг ${num(pitch)} мм · до <b>${fmt(n)}</b> страз.${WZ.flow==='wear'?' Для «'+GARM[TRY.g].t+'» обычно до '+GARM[TRY.g].area[2]+'×'+GARM[TRY.g].area[3]+' см.':''} После создания можно примерить и поменять размер.</p>`;
   const upd=()=>{const e2=wzEst();b.querySelector('.note b').textContent=fmt(e2.n)};$('wzW').oninput=e=>{S.w=Math.max(2,Math.min(200,nv(e.target.value)||2));upd()};$('wzH').oninput=e=>{S.h=Math.max(2,Math.min(200,nv(e.target.value)||2));upd()};$('wzAsp').onclick=()=>{if(!photo)return toast('Сначала выберите фото');S.h=Math.round(S.w*photo.naturalHeight/photo.naturalWidth);wzRender()};b.onclick=null}
  document.querySelectorAll('#wzBody [data-u]').forEach(x=>x.classList.toggle('on',x.dataset.u===UNIT))}
 $('wzBack').onclick=()=>{if(WZ.i>0){WZ.i--;wzRender()}};
 $('wzNext').onclick=async()=>{const st=WSTEPS[WZ.flow],k=st[WZ.i];if(k==='photo'&&!photo)return toast('Выберите фото или рисунок');
- if(WZ.i<st.length-1){WZ.i++;wzRender();return}close('shWiz');await runGen()};
+ if(WZ.i<st.length-1){WZ.i++;wzRender();return}close('shWiz');fixAfter=true;await runGen()};
 
 // ===== примерка: кружки / кристаллы / со светом =====
 let TMODE='crystal',TLIGHT='tl';
@@ -1288,6 +1365,7 @@ if(load()){loadSrc().then(()=>{recount();renderPanels();curUI();fit();newUI()})}
 else{newUI();const im=sample();im.onload=async()=>{setPhoto(im);S={...S,w:30,h:40,k:24};P=norm(await generate(im,S,()=>{}));P.photo=im.src;P.name='Пример';await loadSrc();cleanup();recount();renderPanels();curUI();fit();newUI();open('shStart')}}
 setMode(mode);
 
+if(window.__STRZ_DEV)window.__t={get P(){return P},totalStones:()=>totalStones(),makePDF:m=>makePDF(m)};
 }
 </script>
 </body>
