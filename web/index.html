@@ -50,6 +50,10 @@ main{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0}
 #stage{position:relative;overflow:hidden;background:light-dark(#e9e6e3,#0b0a0c);touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #zoomi{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+#zoomi button[aria-pressed=true]{background:var(--acc);color:#fff}
+#cardOv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:3px solid #ff1f7a;border-radius:3.2mm;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff,0 2px 10px #0006;cursor:move;touch-action:none;user-select:none;z-index:3}
+#cardOv span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:8px;white-space:nowrap;background:#ff1f7a;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:10px;text-align:center;line-height:1.3}
+#cardOv[hidden]{display:none}#cardOv small{font-weight:500}
 #zoomi button{width:44px;height:44px;border-radius:12px;background:var(--card);box-shadow:0 1px 4px #0003;display:grid;place-items:center}
 #hint{position:absolute;left:10px;bottom:10px;background:var(--card);padding:4px 10px;border-radius:8px;font-size:13px;color:var(--mut);box-shadow:0 1px 4px #0002}
 </style>
@@ -65,8 +69,8 @@ main{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0}
  </header>
  <main>
   <div id="stage"><canvas id="cv"></canvas>
-   <div id="zoomi"><button id="zIn" aria-label="Приблизить"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zOut" aria-label="Отдалить"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="z11" aria-label="Натуральный размер 1:1" style="font-weight:800;font-size:13px">1:1</button><button id="zFit" aria-label="Вся схема"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
-   <div id="hint"></div><div id="placeBar"><span>Двигайте надпись пальцем</span><button class="btn gh" id="plNo">Отмена</button><button class="btn" id="plOk">Поставить</button></div><div id="vq"><button data-m="round">Кружки</button><button data-m="crystal">Кристаллы</button></div>
+   <div id="zoomi"><button id="zIn" aria-label="Приблизить"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zOut" aria-label="Отдалить"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="z11" aria-label="Натуральный размер 1:1" style="font-weight:800;font-size:13px">1:1</button><button id="zFit" aria-label="Вся схема"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zCard" aria-label="Контур банковской карты для сверки 1:1" aria-pressed="false" title="Контур карты 1:1"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M6 15h4"/></svg></button></div>
+   <div id="cardOv" hidden><span>Карта 85,6×54 мм — приложите свою<br><small>рамку можно двигать</small></span></div><div id="hint"></div><div id="placeBar"><span>Двигайте надпись пальцем</span><button class="btn gh" id="plNo">Отмена</button><button class="btn" id="plOk">Поставить</button></div><div id="vq"><button data-m="round">Кружки</button><button data-m="crystal">Кристаллы</button></div>
   </div>
 <style>
 #tools{display:flex;flex-wrap:wrap;gap:4px;padding:4px 6px 6px;background:var(--card);border-top:1px solid var(--line);align-items:center}
@@ -153,9 +157,11 @@ h3{font-size:13px;margin:4px 0 6px;color:var(--mut);font-weight:700}
 </div>
 
 <style>
-.sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:10;padding:12px}
 .sheet.on{display:flex}
-.sh{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px;animation:up .2s ease-out}
+.sh{background:var(--card);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px;padding:16px 16px 24px;animation:up .2s ease-out;box-shadow:0 12px 40px #0005;position:relative}
+.sh .shh{cursor:move;touch-action:none;user-select:none}.sh .shh button{cursor:pointer}
+.sh.drag{animation:none;transition:none}
 @keyframes up{from{transform:translateY(30px);opacity:.4}}
 .sh h2{font-size:18px;margin:0 0 4px;font-weight:800}
 .shh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.shh h2{margin:0 auto 0 0}
@@ -439,7 +445,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <p class="note">Подложка — та же выкладка, только сплошным цветом под стразами, без значков. Уголки по краям картины одинаковые на схеме и подложке.</p>
  <p class="note">PDF — чёткие кружки в настоящем размере на листах А4, со значками цветов и линейкой для проверки. Печатайте «Фактический размер» (100%).</p>
  <p class="note">Для печати и работы берите PDF. PNG — большая картинка; мессенджеры сжимают фото, и значки становятся нечитаемыми, поэтому PNG отправляйте <b>файлом</b> («Документ»), а не как фото.</p>
- <div class="acts"><button class="btn sec" data-x="scheme">Схема PNG</button><button class="btn sec" data-x="preview">Превью стразами PNG</button><button class="btn sec" data-x="csv">Список цветов CSV</button><button class="btn gh" data-x="copy">Копировать список</button></div>
+ <div class="acts"><button class="btn sec" data-x="scheme">Схема PNG</button><button class="btn sec" data-x="preview">Превью стразами PNG</button><button class="btn sec" data-x="xlsx">Список страз Excel</button><button class="btn gh" data-x="csv">CSV</button><button class="btn gh" data-x="copy">Копировать список</button></div>
  <div id="expOut"></div>
 </div></div>
 <div id="toast"></div>
@@ -779,7 +785,13 @@ $('bFillBg').onclick=()=>openPick('Заполнить пустые места ц
 document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;UNIT=b.dataset.u;ls.set('strazo.unit',UNIT);newUI();if($('shWiz').classList.contains('on'))wzRender();if(P)renderPanels();if($('shStock').classList.contains('on'))skUI()});
 
 // листы
-const open=id=>$(id).classList.add('on'),close=id=>$(id).classList.remove('on');
+const open=id=>{const e=$(id),b=e.querySelector('.sh');if(b){b.style.transform='';b.style.animation='';b.dataset.dx=b.dataset.dy=0}e.classList.add('on')},close=id=>$(id).classList.remove('on');
+// окна по центру; двигаются мышкой (или пальцем) за заголовок
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.sh .shh');if(!h||e.button>0||e.target.closest('button,input,select,textarea,a,label'))return;const b=h.closest('.sh'),x0=e.clientX,y0=e.clientY,dx=+b.dataset.dx||0,dy=+b.dataset.dy||0,r=b.getBoundingClientRect();
+ b.classList.add('drag');b.style.animation='none';h.setPointerCapture(e.pointerId);e.preventDefault();
+ const mv=ev=>{let nx=dx+ev.clientX-x0,ny=dy+ev.clientY-y0;const L=r.left+nx-dx,T=r.top+ny-dy;if(L<-r.width+80)nx+=-r.width+80-L;if(L>innerWidth-80)nx-=L-(innerWidth-80);if(T<0)ny-=T;if(T>innerHeight-50)ny-=T-(innerHeight-50);b.dataset.dx=nx;b.dataset.dy=ny;b.style.transform=`translate(${nx}px,${ny}px)`},
+  up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);b.classList.remove('drag')};
+ h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))s.classList.remove('on')}));
 let colI=-1;
 function openCol(i){colI=i;const c=P.colors[i];$('cSw').style.background=rgb(c);$('cSw').innerHTML=markSVG(mkOf(c,i),txtOn(c),22);$('cSw').style.color=txtOn(c);$('cTtl').textContent=lbl(c);const bz=bySz(i);$('cInfo').textContent=`${fmt(counts[i])} страз · ${(counts[i]/Math.max(1,totalStones())*100).toFixed(1)}% схемы${bz?' · '+bz:''}`;$('cPrice').value=cnum(c.price??'');$('cHl').textContent=hl===i?'Снять подсветку':'Подсветить на схеме';open('shCol')}
@@ -969,12 +981,58 @@ function exportCanvas(kind){
  return c;
 }
 function csv(){let s='Символ;Цвет;Размер;Вид;Количество;С запасом;Цена за шт;Сумма;Ссылка\n',t=0;items().forEach(([ci,si,n])=>{const c=P.colors[ci],sl=P.slots[si],nd=need(n),p=priceCS(ci,si),u=(byCode(c.code)||{}).url||'';t+=nd*p;s+=`${mkName(mkOf(c,ci))};${lbl(c)};${sizeTxt(sl.mm)};${slotTxt(sl)};${n};${nd};${String(p).replace('.',',')};${(nd*p).toFixed(2).replace('.',',')};${u}\n`});s+=`;;;;;;Итого;${t.toFixed(2).replace('.',',')};\n`;return s}
+// ===== Excel (.xlsx) со значками-картинками, как на схеме =====
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipStore(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const[name,data]of files){const nb=te.encode(name),d=typeof data==='string'?te.encode(data):data,crc=crc32(d),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+  parts.push(new Uint8Array(h.buffer),nb,d);const c=new DataView(new ArrayBuffer(46));
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+d.length}
+ const cs=cen.reduce((s,a)=>s+a.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+// значок одной позиции — так же, как клетка на схеме (режим «Схема»)
+function symPng(ci,si,px){const c=P.colors[ci],sl=P.slots[si],cv2=document.createElement('canvas');cv2.width=cv2.height=px;const x=cv2.getContext('2d'),R=px*.44,m=px/2;
+ x.fillStyle='#fff';x.fillRect(0,0,px,px);x.fillStyle=rgb(c);
+ if(P.layout==='grid'&&!P.multi)x.fillRect(px*.06,px*.06,px*.88,px*.88);else{shapePath(x,slotShape(sl),m,m,R,slotRot(sl));x.fill()}
+ x.strokeStyle='#999';x.lineWidth=Math.max(1,px/40);if(P.layout==='grid'&&!P.multi)x.strokeRect(px*.06,px*.06,px*.88,px*.88);else{shapePath(x,slotShape(sl),m,m,R,slotRot(sl));x.stroke()}
+ drawMark(x,mkOf(c,ci),m,m,R*.62,txtOn(c));
+ if(P.slots.length>1){x.fillStyle=txtOn(c);x.font=`800 ${Math.round(px*.26)}px StrMont,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(si+1,m+R*.62,m+R*.62)}
+ const b=atob(cv2.toDataURL('image/png').split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function xlsx(){const X=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])),it=items(),PX=40,EMU=9525;
+ const col=i=>String.fromCharCode(65+i),T=(r,i,v,st)=>`<c r="${col(i)}${r}" t="inlineStr"${st?` s="${st}"`:''}><is><t xml:space="preserve">${X(v)}</t></is></c>`,N=(r,i,v,st)=>`<c r="${col(i)}${r}"${st?` s="${st}"`:''}><v>${v}</v></c>`;
+ const hd=['Символ','Цвет','Размер','Вид','Количество','С запасом','Цена за шт','Сумма','Ссылка','Символ словами'];
+ const[wc,hc]=cmWH();let rows=`<row r="1" ht="20" customHeight="1">${T(1,0,`Стразия · ${P.name||'схема'} · ${wc.toFixed(1)}×${hc.toFixed(1)} см · ${fmt(totalStones())} страз · ${colTxt()} · код ${schemeCode()}`,3)}</row>`;
+ rows+=`<row r="2">${hd.map((h,i)=>T(2,i,h,1)).join('')}</row>`;
+ const imgs=[],key={};let t=0,r=2;
+ it.forEach(([ci,si,n])=>{r++;const c=P.colors[ci],sl=P.slots[si],nd=need(n),p=priceCS(ci,si),u=(byCode(c.code)||{}).url||'';t+=nd*p;
+  const k=ci+'_'+(P.slots.length>1?si:0);if(!(k in key)){key[k]=imgs.length;imgs.push(symPng(ci,si,PX*2))}
+  rows+=`<row r="${r}" ht="${PX*.75+2}" customHeight="1">${N(r,0,'""',0).replace('<v>""</v>','')}${T(r,1,lbl(c))}${T(r,2,sizeTxt(sl.mm))}${T(r,3,slotTxt(sl))}${N(r,4,n)}${N(r,5,nd)}${N(r,6,p,2)}<c r="H${r}" s="2"><f>F${r}*G${r}</f><v>${+(nd*p).toFixed(2)}</v></c>${u?T(r,8,u):''}${T(r,9,mkName(mkOf(c,ci)))}</row>`;
+  imgs[`r${r}`]=key[k]});
+ const last=r;r++;rows+=`<row r="${r}">${T(r,6,'Итого',1)}<c r="H${r}" s="4"><f>SUM(H3:H${last})</f><v>${+t.toFixed(2)}</v></c></row>`;
+ const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="8.5" customWidth="1"/><col min="2" max="2" width="14" customWidth="1"/><col min="3" max="3" width="10" customWidth="1"/><col min="4" max="4" width="16" customWidth="1"/><col min="5" max="8" width="12" customWidth="1"/><col min="9" max="9" width="30" customWidth="1"/><col min="10" max="10" width="18" customWidth="1"/></cols><sheetData>${rows}</sheetData><drawing r:id="rId1"/></worksheet>`;
+ let anc='';for(let rr=3;rr<=last;rr++){const id=rr-2,img=imgs[`r${rr}`];anc+=`<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>${12*EMU}</xdr:colOff><xdr:row>${rr-1}</xdr:row><xdr:rowOff>${1*EMU}</xdr:rowOff></xdr:from><xdr:ext cx="${PX*EMU}" cy="${PX*EMU}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id+1}" name="Символ ${id}" descr="${X(mkName(mkOf(P.colors[it[id-1][0]],it[id-1][0])))}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${img+1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${PX*EMU}" cy="${PX*EMU}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`}
+ const drawing=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${anc}</xdr:wsDr>`;
+ const RL='http://schemas.openxmlformats.org/officeDocument/2006/relationships',rels=a=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${a}</Relationships>`;
+ const files=[['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>`],
+  ['_rels/.rels',rels(`<Relationship Id="rId1" Type="${RL}/officeDocument" Target="xl/workbook.xml"/>`)],
+  ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${RL}"><sheets><sheet name="Стразы" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+  ['xl/_rels/workbook.xml.rels',rels(`<Relationship Id="rId1" Type="${RL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${RL}/styles" Target="styles.xml"/>`)],
+  ['xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+  ['xl/worksheets/sheet1.xml',sheet],
+  ['xl/worksheets/_rels/sheet1.xml.rels',rels(`<Relationship Id="rId1" Type="${RL}/drawing" Target="../drawings/drawing1.xml"/>`)],
+  ['xl/drawings/drawing1.xml',drawing],
+  ['xl/drawings/_rels/drawing1.xml.rels',rels(imgs.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${RL}/image" Target="../media/image${i+1}.png"/>`).join(''))]];
+ imgs.forEach((u,i)=>files.push([`xl/media/image${i+1}.png`,u]));
+ return zipStore(files)}
 function listText(){return items().map(([ci,si,n])=>{const c=P.colors[ci];return`(${mkName(mkOf(c,ci))}) ${lbl(c)}${P.slots.length>1?' · '+sizeTxt(P.slots[si].mm):''} — ${need(n)} шт`}).join('\n')}
 $('bExp').onclick=()=>{$('expOut').innerHTML='';$('expCode').innerHTML=P?`Код этой схемы: <b>${schemeCode()}</b>. Он напечатан на каждом файле (PDF, PNG, подложка). Одинаковый код — одинаковая выкладка; другой код — это другая схема (например, сделанная заново под другой размер).`:'';open('shExp')};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const k=b.dataset.x,out=$('expOut');if(k==='pdf'||k==='pdfc'){exportPDF(k==='pdfc');return}if(k==='pdfu'||k==='pdfm'){exportPDF(2,k==='pdfm');return}
  if(k==='copy'){if(window.AndroidBridge){AndroidBridge.copy(listText());toast('Список скопирован');return}try{await navigator.clipboard.writeText(listText());toast('Список скопирован')}catch(e){out.innerHTML='<pre style="white-space:pre-wrap;font-size:13px"></pre>';out.firstChild.textContent=listText()}return}
  const d=await getDl(),name=`shema-${P.cols}x${P.rows}-${schemeCode()}`;
  if(k==='csv'){const data='﻿'+csv();if(d){try{await d.save({filename:name+'.csv',data});toast('Файл сохранён')}catch(e){if(e.code!=='declined')out.innerHTML='<pre style="white-space:pre-wrap;font-size:12px"></pre>',out.firstChild.textContent=csv()}}else{out.innerHTML='<pre style="white-space:pre-wrap;font-size:12px"></pre>';out.firstChild.textContent=csv()}return}
+ if(k==='xlsx'){const bl=xlsx(),fn=name+'.xlsx';if(d){try{await d.save({filename:fn,data:bl});toast('Файл Excel сохранён');return}catch(e){if(e.code==='declined')return}}const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return}
  const c=exportCanvas(k==='scheme'?'scheme':'preview');
  c.toBlob(async bl=>{if(d){try{await d.save({filename:`${name}-${k==='scheme'?'shema':'prevyu'}.png`,data:bl});toast('Файл сохранён');return}catch(e){if(e.code==='declined')return}}
   const u=URL.createObjectURL(bl);out.innerHTML=`<p class="note">Нажмите и удерживайте картинку, чтобы сохранить её.</p><img id="expImg" alt="Схема" src="${u}">`},'image/png')});
@@ -1265,7 +1323,14 @@ async function exportPDF(colorMode,mirror){const out=$('expOut');out.innerHTML='
 let CAL=+(ls.get('strazo.cal')||1);
 const pxPerMm=()=>{let dpi=0;try{dpi=window.AndroidBridge&&AndroidBridge.dpi?+AndroidBridge.dpi():0}catch(e){}const css=dpi>0?dpi/(window.devicePixelRatio||1):96;return css/25.4*CAL};
 function zoom11(){if(!P)return;const W=stage.clientWidth,H=stage.clientHeight,cxw=(W/2-V.x)/V.s,cyw=(H/2-V.y)/V.s;V.s=P.pitch*pxPerMm();V.x=W/2-cxw*V.s;V.y=H/2-cyw*V.s;req();toast('Натуральный размер 1:1. Проверка — во вкладке «Вид»')}
-function calUI(){const w=85.6*pxPerMm();$('calCard').style.width=w+'px';$('calCard').style.height=(53.98*pxPerMm())+'px';$('calV').textContent=Math.round(CAL*100)+'%'}
+let cardOn=ls.get('strazo.card')==='1',cardPos=null;
+function cardUI(){const o=$('cardOv'),b=$('zCard');o.hidden=!cardOn;b.setAttribute('aria-pressed',cardOn);if(!cardOn)return;o.style.width=85.6*pxPerMm()+'px';o.style.height=53.98*pxPerMm()+'px';if(cardPos){o.style.left=cardPos[0]+'px';o.style.top=cardPos[1]+'px'}else{o.style.left='50%';o.style.top='50%'}}
+$('zCard').onclick=()=>{cardOn=!cardOn;ls.set('strazo.card',cardOn?'1':'0');cardPos=null;cardUI();if(cardOn&&P){const W=stage.clientWidth,H=stage.clientHeight,cxw=(W/2-V.x)/V.s,cyw=(H/2-V.y)/V.s;V.s=P.pitch*pxPerMm();V.x=W/2-cxw*V.s;V.y=H/2-cyw*V.s;req();toast('Схема в натуральную величину. Приложите банковскую карту к рамке: совпала — значит 1:1. Не совпала — подстройте во «Вид» → «Проверить 1:1»')}};
+$('cardOv').addEventListener('pointerdown',e=>{const o=e.currentTarget,r=o.getBoundingClientRect(),sr=stage.getBoundingClientRect(),ox=e.clientX-(r.left+r.width/2),oy=e.clientY-(r.top+r.height/2);o.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();
+ const mv=ev=>{cardPos=[Math.max(0,Math.min(sr.width,ev.clientX-sr.left-ox)),Math.max(0,Math.min(sr.height,ev.clientY-sr.top-oy))];cardUI()},up=()=>{o.removeEventListener('pointermove',mv);o.removeEventListener('pointerup',up)};
+ o.addEventListener('pointermove',mv);o.addEventListener('pointerup',up)});
+cardUI();
+function calUI(){cardUI();const w=85.6*pxPerMm();$('calCard').style.width=w+'px';$('calCard').style.height=(53.98*pxPerMm())+'px';$('calV').textContent=Math.round(CAL*100)+'%'}
 $('bCal').onclick=()=>{calUI();open('shCal')};
 $('calMinus').onclick=()=>{CAL=Math.max(.7,CAL-.005);ls.set('strazo.cal',CAL);calUI()};$('calPlus').onclick=()=>{CAL=Math.min(1.4,CAL+.005);ls.set('strazo.cal',CAL);calUI()};
 $('calReset').onclick=()=>{CAL=1;ls.set('strazo.cal',1);calUI()};
@@ -1420,7 +1485,7 @@ if(load()){loadSrc().then(()=>{recount();renderPanels();curUI();fit();newUI()})}
 else{newUI();const im=sample();im.onload=async()=>{setPhoto(im);S={...S,w:30,h:40,k:24};P=norm(await generate(im,S,()=>{}));P.photo=im.src;P.name='Пример';await loadSrc();cleanup();recount();renderPanels();curUI();fit();newUI();open('shStart')}}
 setMode(mode);
 
-if(window.__STRZ_DEV)window.__t={get P(){return P},totalStones:()=>totalStones(),makePDF:(m,mi)=>makePDF(m,mi),schemeCode:()=>schemeCode(),exportCanvas:k=>exportCanvas(k),readPhoto:f=>readPhoto(f),rawPreview:u=>rawPreview(u),generate:(i,o)=>generate(i,o,()=>{}),load:async np=>{P=norm(np);await loadSrc();changed();fit()},slotsSummary:()=>slotsSummary(),colTxt:()=>colTxt()};
+if(window.__STRZ_DEV)window.__t={get P(){return P},totalStones:()=>totalStones(),makePDF:(m,mi)=>makePDF(m,mi),schemeCode:()=>schemeCode(),exportCanvas:k=>exportCanvas(k),readPhoto:f=>readPhoto(f),rawPreview:u=>rawPreview(u),generate:(i,o)=>generate(i,o,()=>{}),load:async np=>{P=norm(np);await loadSrc();changed();fit()},slotsSummary:()=>slotsSummary(),colTxt:()=>colTxt(),xlsx:()=>xlsx()};
 }
 </script>
 </body>
