@@ -438,6 +438,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <div class="acts"><button class="btn sec" data-x="pdfu">PDF-подложка 1:1</button><button class="btn gh" data-x="pdfm">Подложка зеркально (термотрансфер)</button></div>
  <p class="note">Подложка — та же выкладка, только сплошным цветом под стразами, без значков. Уголки по краям картины одинаковые на схеме и подложке.</p>
  <p class="note">PDF — чёткие кружки в настоящем размере на листах А4, со значками цветов и линейкой для проверки. Печатайте «Фактический размер» (100%).</p>
+ <p class="note">Для печати и работы берите PDF. PNG — большая картинка; мессенджеры сжимают фото, и значки становятся нечитаемыми, поэтому PNG отправляйте <b>файлом</b> («Документ»), а не как фото.</p>
  <div class="acts"><button class="btn sec" data-x="scheme">Схема PNG</button><button class="btn sec" data-x="preview">Превью стразами PNG</button><button class="btn sec" data-x="csv">Список цветов CSV</button><button class="btn gh" data-x="copy">Копировать список</button></div>
  <div id="expOut"></div>
 </div></div>
@@ -586,7 +587,7 @@ async function generate(img,opt,onp){
  for(let it=0;it<10;it++){const acc=C.map(()=>[0,0,0,0]);for(let j=0;j<idx.length;j++){const i=idx[j]*3;let b=0,bd=1e18;for(let k=0;k<C.length;k++){const c=C[k],dd=(L[i]-c[0])**2+(L[i+1]-c[1])**2+(L[i+2]-c[2])**2;if(dd<bd){bd=dd;b=k}}const a=acc[b];a[0]+=L[i];a[1]+=L[i+1];a[2]+=L[i+2];a[3]++}for(let k=0;k<C.length;k++)if(acc[k][3])C[k]=[acc[k][0]/acc[k][3],acc[k][1]/acc[k][3],acc[k][2]/acc[k][3]];onp(.2+.5*(it+1)/10);await new Promise(r=>setTimeout(r))}
  // центры → ближайшие свободные цвета палитры
  let PL=PALS[opt.pal]||DMC;const chosen=[],used=new Set();
- if(opt.bw){const ch=dm=>Math.hypot(dm.L[1],dm.L[2]),nt=PL.filter(dm=>ch(dm)<9);PL=nt.length>=K?nt:PL.slice().sort((a,b)=>ch(a)-ch(b)).slice(0,Math.max(K,6))}
+ if(opt.bw){const ch=dm=>Math.hypot(dm.L[1],dm.L[2]),nt=PL.filter(dm=>ch(dm)<1.8);PL=nt.length>=K?nt:PL.slice().sort((a,b)=>ch(a)-ch(b)).slice(0,Math.max(K,6))}
  if(K===1&&opt.bw){// один цвет: самый контрастный к ткани (на тёмной — светлый, на светлой — тёмный)
   const bc=hex2(opt.bg),bL=lab(bc.r,bc.g,bc.b)[0],best=PL.slice().sort((a,b)=>Math.abs(b.L[0]-bL)-Math.abs(a.L[0]-bL))[0];C.length=0;C.push(best.L.slice())}
  for(const c of C){const s=PL.map(dm=>[d2(c,dm.L),dm]).sort((a,b)=>a[0]-b[0]);for(const[,dm]of s){if(!used.has(dm.code)){used.add(dm.code);chosen.push(dm);break}}}
@@ -731,7 +732,11 @@ function need(n){return Math.ceil(n*(1+(+P.spare||0)/100))}
 function costOf(ci){let t=0;cs[ci].forEach((n,si)=>{if(n)t+=need(n)*priceCS(ci,si)});return t}
 function needOf(ci){return cs[ci].reduce((s,n)=>s+(n?need(n):0),0)}
 function bySz(ci){return P.slots.length>1?cs[ci].map((n,si)=>n?sizeTxt(P.slots[si].mm)+': '+fmt(n):'').filter(Boolean).join(' · '):''}
-function slotsSummary(){return P.slots.map(slotTxt).join(', ')}
+function slotsSummary(){// «Круглые 1,5 / 1,9 / 2,9 мм» вместо повторов «Круглые 1,5 мм, Круглые 1,9 мм…»
+ const g=[];for(const sl of P.slots){const z=sizeTxt(sl.mm),t=slotTxt(sl),k=t.indexOf(' '+z),pre=k<0?t:t.slice(0,k),post=k<0?'':t.slice(k+1+z.length),e=g.find(q=>q.pre===pre&&q.post===post);if(e)e.z.push(z);else g.push({pre,post,z:[z]})}
+ return g.map(q=>{const mm=q.z.every(z=>z.endsWith(' мм'));return`${q.pre} ${mm?q.z.map(z=>z.slice(0,-3)).join(' / ')+' мм':q.z.join(' / ')}${q.post}`}).join(', ')}
+function colTxt(){const n=P.colors.length,m=P.slots.length>1?items().length:0;return`${n} цвет${n%10===1&&n%100!==11?'':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'а':'ов'}${m>n?` (${m} позиций цвет+размер)`:''}`}
+function wrapTxt(x,t,maxW){const w=t.split(' '),out=[];let cur='';for(const s of w){const tt=cur?cur+' '+s:s;if(cur&&x.measureText(tt).width>maxW){out.push(cur);cur=s}else cur=tt}if(cur)out.push(cur);return out}
 function syncInputs(){$('iPrice').value=cnum(P.price);$('iSpare').value=cnum(P.spare);$('iBag').value=cnum(P.bag);$('iExtra').value=cnum(P.extra)}
 function renderPanels(){
  if(!P)return;const ord=P.colors.map((c,i)=>i).sort((a,b)=>counts[b]-counts[a]);
@@ -949,16 +954,17 @@ async function getDl(){if(dl!==null)return dl;if(window.AndroidBridge){dl=androi
 function items(){const r=[];P.colors.forEach((c,ci)=>cs[ci].forEach((n,si)=>{if(n)r.push([ci,si,n])}));return r.sort((a,b)=>b[2]-a[2])}
 function exportCanvas(kind){
  const[ew,eh]=ext(),AREA=window.StraziaDesktop?48e6:28e6,k=Math.max(6,Math.min(48,Math.floor(Math.min(10000/Math.max(ew,eh),Math.sqrt(AREA/(ew*eh)))))),m=k*3,gw=ew*k,gh=eh*k,it=items();
- const F=Math.max(18,k*1.1),colW=F*17,per=Math.max(1,Math.floor((gw+m)/colW)),lh=F*2,legH=kind==='scheme'?Math.ceil(it.length/per)*lh+F*5:F*3;
+ const F=Math.max(18,k*1.1),colW=F*17,per=Math.max(1,Math.floor((gw+m)/colW)),lh=F*2,[wc,hc]=cmWH(),mx=document.createElement('canvas').getContext('2d');mx.font=`800 ${F*1.2}px StrMont,sans-serif`;
+ const sum=wrapTxt(mx,`${wc.toFixed(1)}×${hc.toFixed(1)} см · ${fmt(totalStones())} страз · ${colTxt()} · ${slotsSummary()}`,gw+m),sh=(sum.length-1)*F*1.5,legH=(kind==='scheme'?Math.ceil(it.length/per)*lh+F*5:F*3)+sh+(gw+m<F*30?F:0);
  const c=document.createElement('canvas');c.width=Math.ceil(gw+2*m);c.height=Math.ceil(gh+2*m+legH);const x=c.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
  drawScene(x,k,m,m,c.width,gh+2*m,kind==='scheme'?'sym':'crystal',true);
  x.textAlign='center';x.textBaseline='middle';
  if(kind==='scheme'){x.strokeStyle='#c2185b';x.lineWidth=2;x.beginPath();x.fillStyle='#555';x.font=`600 ${Math.floor(k*.7)}px StrMont,sans-serif`;
   for(let i=0;i<=ew;i+=10){x.moveTo(m+i*k,m);x.lineTo(m+i*k,m+gh);x.fillText(i,m+i*k,m-k)}for(let i=0;i<=eh;i+=10){x.moveTo(m,m+i*k);x.lineTo(m+gw,m+i*k);x.fillText(i,m-k*1.4,m+i*k)}x.stroke()}
- const ly=m+gh+m*.6,[wc,hc]=cmWH();x.textAlign='left';x.fillStyle='#111';x.font=`800 ${F*1.2}px StrMont,sans-serif`;
- x.fillText(`${wc.toFixed(1)}×${hc.toFixed(1)} см · ${fmt(totalStones())} страз · ${P.colors.length} цветов · ${slotsSummary()}`,m,ly);
- x.font=`500 ${F*.75}px StrMont,sans-serif`;x.fillStyle='#999';x.fillText('Код схемы '+schemeCode()+' · сделано в приложении «Стразия» © 2026',m,c.height-F*.9);x.fillStyle='#111';
+ const ly0=m+gh+m*.6;x.textAlign='left';x.fillStyle='#111';x.font=`800 ${F*1.2}px StrMont,sans-serif`;
+ sum.forEach((t,j)=>x.fillText(t,m,ly0+j*F*1.5));const ly=ly0+sh;
+ x.font=`500 ${F*.75}px StrMont,sans-serif`;x.fillStyle='#999';const cr=wrapTxt(x,'Код схемы '+schemeCode()+' · сделано в приложении «Стразия» © 2026',gw+m);cr.forEach((t,j)=>x.fillText(t,m,c.height-F*.9-(cr.length-1-j)*F));x.fillStyle='#111';
  if(kind==='scheme'){x.font=`600 ${F}px StrMont,sans-serif`;const q=F*1.5;it.forEach(([ci,si,n],j)=>{const cl=P.colors[ci],sl=P.slots[si],cx0=m+(j%per)*colW,cy0=ly+F*3+Math.floor(j/per)*lh;x.fillStyle=rgb(cl);x.fillRect(cx0,cy0-q/2,q,q);x.strokeStyle='#999';x.lineWidth=1;x.strokeRect(cx0,cy0-q/2,q,q);drawMark(x,mkOf(cl,ci),cx0+q/2,cy0,q*.34,txtOn(cl));x.textAlign='left';x.fillStyle='#111';x.fillText(`${lbl(cl)}${P.slots.length>1?' · '+sizeTxt(sl.mm):''} — ${fmt(need(n))} шт`,cx0+q+F*.5,cy0+1)})}
  return c;
 }
@@ -1188,7 +1194,7 @@ const swHTML=(c,i)=>`<span class="sw" style="background:${rgb(c)};color:${txtOn(
 // ===== печать 1:1: векторный PDF на листах А4 =====
 async function deflate(u8){if(typeof CompressionStream==='undefined')return null;try{const cs=new CompressionStream('deflate'),w=cs.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}catch(e){return null}}
 async function textJpeg(lines,wmm,hmm,opt={}){const dpm=12,c=document.createElement('canvas');c.width=Math.round(wmm*dpm);c.height=Math.round(hmm*dpm);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#222';x.textBaseline='top';
- let y=0;for(const[t,sz,wt]of lines){x.font=`${wt||600} ${sz*dpm}px StrMont,sans-serif`;x.fillText(t,0,y);y+=sz*dpm*1.35}
+ let y=0;for(const[t,sz,wt]of lines){x.font=`${wt||600} ${sz*dpm}px StrMont,sans-serif`;for(const ln of wrapTxt(x,t,c.width)){x.fillText(ln,0,y);y+=sz*dpm*1.35}}
  if(opt.draw)opt.draw(x,dpm);
  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return{b:new Uint8Array(await bl.arrayBuffer()),w:c.width,h:c.height}}
 function shapePoly(sh){const P2=[],arc=(cx,cy,r,a0,a1,n)=>{for(let k=0;k<=n;k++){const a=a0+(a1-a0)*k/n;P2.push(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}};
@@ -1231,7 +1237,7 @@ async function makePDF(colorMode,mirror){const under=colorMode===2;mirror=!!mirr
  const foot=await textJpeg([['10 см — проверьте линейкой. © 2026 Стразия',2.6,500]],80,4);
  // легенда
  const it=items(),perPage=34,legPages=Math.max(1,Math.ceil(it.length/perPage)),legs=[];
- for(let lp=0;lp<legPages;lp++){const part=it.slice(lp*perPage,(lp+1)*perPage);legs.push(await textJpeg([[`Стразия · ${nm} — список страз${legPages>1?' ('+(lp+1)+'/'+legPages+')':''}`,4.5,800],[`${num(wc)}×${num(hc)} см · ${fmt(totalStones())} страз · ${P.colors.length} цветов · ${slotsSummary()} · листов: ${total}`,3,500],[`Код схемы ${code}. Если код на схеме и на подложке одинаковый — выкладка совпадает стразу в страз.`,3,600]],190,277,{draw:(x,d)=>{part.forEach(([ci,si,n],j)=>{const c=P.colors[ci],y=(27+j*7.2)*d,r=2.8*d;x.fillStyle=rgb(c);x.beginPath();x.arc(4*d,y,r,0,6.2832);x.fill();x.strokeStyle='#888';x.lineWidth=1;x.stroke();drawMark(x,mkOf(c,ci),4*d,y,r*.72,txtOn(c));x.beginPath();x.arc(13*d,y,r,0,6.2832);x.strokeStyle='#666';x.stroke();drawMark(x,mkOf(c,ci),13*d,y,r*.72,'#000');x.fillStyle='#222';x.font=`600 ${3.2*d}px StrMont,sans-serif`;x.textBaseline='middle';x.fillText(`${lbl(c)}${P.slots.length>1?' · размер '+(si+1)+': '+sizeTxt(P.slots[si].mm):''} — ${fmt(need(n))} шт (${mkName(mkOf(c,ci))})`,20*d,y)})}}))}
+ for(let lp=0;lp<legPages;lp++){const part=it.slice(lp*perPage,(lp+1)*perPage);legs.push(await textJpeg([[`Стразия · ${nm} — список страз${legPages>1?' ('+(lp+1)+'/'+legPages+')':''}`,4.5,800],[`${num(wc)}×${num(hc)} см · ${fmt(totalStones())} страз · ${colTxt()} · ${slotsSummary()} · листов: ${total}`,3,500],[`Код схемы ${code}. Если код на схеме и на подложке одинаковый — выкладка совпадает стразу в страз.`,3,600]],190,277,{draw:(x,d)=>{part.forEach(([ci,si,n],j)=>{const c=P.colors[ci],y=(27+j*7.2)*d,r=2.8*d;x.fillStyle=rgb(c);x.beginPath();x.arc(4*d,y,r,0,6.2832);x.fill();x.strokeStyle='#888';x.lineWidth=1;x.stroke();drawMark(x,mkOf(c,ci),4*d,y,r*.72,txtOn(c));x.beginPath();x.arc(13*d,y,r,0,6.2832);x.strokeStyle='#666';x.stroke();drawMark(x,mkOf(c,ci),13*d,y,r*.72,'#000');x.fillStyle='#222';x.font=`600 ${3.2*d}px StrMont,sans-serif`;x.textBaseline='middle';x.fillText(`${lbl(c)}${P.slots.length>1?' · размер '+(si+1)+': '+sizeTxt(P.slots[si].mm):''} — ${fmt(need(n))} шт (${mkName(mkOf(c,ci))})`,20*d,y)})}}))}
  // сборка файла PDF
  const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=b=>{const u=typeof b==='string'?enc.encode(b):b;parts.push(u);len+=u.length};
  let nobj=0;const objs=[];const obj=()=>++nobj;
@@ -1414,7 +1420,7 @@ if(load()){loadSrc().then(()=>{recount();renderPanels();curUI();fit();newUI()})}
 else{newUI();const im=sample();im.onload=async()=>{setPhoto(im);S={...S,w:30,h:40,k:24};P=norm(await generate(im,S,()=>{}));P.photo=im.src;P.name='Пример';await loadSrc();cleanup();recount();renderPanels();curUI();fit();newUI();open('shStart')}}
 setMode(mode);
 
-if(window.__STRZ_DEV)window.__t={get P(){return P},totalStones:()=>totalStones(),makePDF:(m,mi)=>makePDF(m,mi),schemeCode:()=>schemeCode(),exportCanvas:k=>exportCanvas(k),readPhoto:f=>readPhoto(f),rawPreview:u=>rawPreview(u),generate:(i,o)=>generate(i,o,()=>{})};
+if(window.__STRZ_DEV)window.__t={get P(){return P},totalStones:()=>totalStones(),makePDF:(m,mi)=>makePDF(m,mi),schemeCode:()=>schemeCode(),exportCanvas:k=>exportCanvas(k),readPhoto:f=>readPhoto(f),rawPreview:u=>rawPreview(u),generate:(i,o)=>generate(i,o,()=>{}),load:async np=>{P=norm(np);await loadSrc();changed();fit()},slotsSummary:()=>slotsSummary(),colTxt:()=>colTxt()};
 }
 </script>
 </body>
