@@ -8,6 +8,7 @@ import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -283,6 +284,25 @@ class MainActivity : ComponentActivity() {
         }
 
         /** Реальная плотность экрана (точек на дюйм) — для показа схемы в натуральную величину. */
+        /** Открывает фото, которое не понимает WebView (HEIC/HEIF с iPhone и др.), и отдаёт JPEG (base64) или "ERR …". */
+        @JavascriptInterface
+        fun decodeImage(base64: String): String = try {
+            val bytes = Base64.decode(base64, Base64.DEFAULT)
+            val bmp = ImageDecoder.decodeBitmap(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes))) { d, info, _ ->
+                d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                val m = max(info.size.width, info.size.height)
+                if (m > 2400) {
+                    val k = 2400f / m
+                    d.setTargetSize(max(1, (info.size.width * k).toInt()), max(1, (info.size.height * k).toInt()))
+                }
+            }
+            val out = ByteArrayOutputStream()
+            bmp.compress(Bitmap.CompressFormat.JPEG, 92, out)
+            Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+        } catch (e: Throwable) {
+            "ERR " + (e.message ?: e.javaClass.simpleName)
+        }
+
         @JavascriptInterface
         fun dpi(): Float = resources.displayMetrics.xdpi
 
