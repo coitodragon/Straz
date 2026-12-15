@@ -49,7 +49,7 @@ main{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr) auto}#panel{grid-column:2;grid-row:1/3;border-left:1px solid var(--line);max-height:none!important}#tools{grid-column:1}}
 #stage{position:relative;overflow:hidden;background:light-dark(#e9e6e3,#0b0a0c);touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-#zoomi{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+#zoomi{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}#zoomi.two{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;width:94px}#zoomi.two.sm{width:82px}#zoomi.sm button{width:38px;height:38px}
 #zoomi button[aria-pressed=true]{background:var(--acc);color:#fff}
 #cardOv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:3px solid #ff1f7a;border-radius:3.2mm;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff,0 2px 10px #0006;cursor:move;touch-action:none;user-select:none;z-index:3}
 #cardOv span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:8px;white-space:nowrap;background:#ff1f7a;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:10px;text-align:center;line-height:1.3}
@@ -244,7 +244,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <div class="rng"><span>Цветов, макс.</span><input type="range" id="iK" min="1" max="80"><output id="oK"></output></div>
  <details id="adv"><summary>Ещё настройки: построение, палитра, фон, яркость</summary>
  <h3>Построение</h3>
- <div class="seg" id="segLay"><button class="chip" data-l="grid">Сетка</button><button class="chip" data-l="hexh">Соты горизонтальные</button><button class="chip" data-l="hexv">Соты вертикальные</button><button class="chip" data-l="rand">Вразнобой</button></div>
+ <div class="seg" id="segLay"><button class="chip" data-l="grid">Сетка</button><button class="chip" data-l="hexh">Соты горизонтальные</button><button class="chip" data-l="hexv">Соты вертикальные</button><button class="chip" data-l="rand">Россыпью</button></div>
  <div class="fl"><label>Зазор между стразами, мм<input type="text" id="iGap" min="0" max="10" step="0.1" inputmode="decimal"></label><label>Палитра цветов<select id="iPal"><option value="dmc">DMC (алмазная мозаика)</option><option value="cr">Хрусталь (термо-стразы)</option></select></label></div>
  <h3>Ткань и фон</h3>
  <div class="seg" id="segBg"></div>
@@ -319,7 +319,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <div id="tNew">
   <div class="hrow"><h3 style="margin:0">Размер страз</h3><div class="seg sm"><button class="chip" data-u="ss">SS</button><button class="chip" data-u="mm">мм</button></div></div>
   <div class="seg" id="tSS"></div>
-  <h3>Построение</h3><div class="seg" id="tLay"><button class="chip" data-l="grid">Сетка</button><button class="chip" data-l="hexh">Соты</button><button class="chip" data-l="rand">Вразнобой</button></div>
+  <h3>Построение</h3><div class="seg" id="tLay"><button class="chip" data-l="grid">Сетка</button><button class="chip" data-l="hexh">Соты</button><button class="chip" data-l="rand">Россыпью</button></div>
   <h3>Цвет ткани</h3><div class="seg" id="tBg"></div>
  </div>
  <button class="btn" id="tGo" style="width:100%;margin-top:6px"></button>
@@ -443,7 +443,8 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <div class="acts"><button class="btn" data-x="pdf">PDF для печати 1:1</button><button class="btn sec" data-x="pdfc">PDF 1:1 в цвете</button></div>
  <div class="acts"><button class="btn sec" data-x="pdfu">PDF-подложка 1:1</button><button class="btn gh" data-x="pdfm">Подложка зеркально (термотрансфер)</button></div>
  <p class="note">Подложка — та же выкладка, только сплошным цветом под стразами, без значков. Уголки по краям картины одинаковые на схеме и подложке.</p>
- <p class="note">PDF — чёткие кружки в настоящем размере на листах А4, со значками цветов и линейкой для проверки. Печатайте «Фактический размер» (100%).</p>
+ <p class="note">PDF — чёткие кружки в настоящем размере на листах А4, со значками цветов. Печатайте «Фактический размер» (100%). Для проверки на каждом листе: линейка 10 см внизу, 20 см слева и розовая рамка банковской карты — её можно передвинуть мышкой на пустое место (Adobe Reader, Edge).</p>
+ <details id="prnBox"><summary>Принтер печатает не точно?</summary><p class="note">Напечатайте лист схемы на 100% и измерьте линейки обычной линейкой. Впишите, сколько получилось, — следующие PDF будут поправлены под ваш принтер (по ширине и по высоте отдельно).</p><div class="fl"><label>Нижняя «10 см» вышла, см<input type="text" id="prnX" placeholder="например 9,8" inputmode="decimal"></label><label>Левая «20 см» вышла, см<input type="text" id="prnY" placeholder="например 19,7" inputmode="decimal"></label></div><div class="acts"><button class="btn sec" id="prnOk">Запомнить поправку</button><button class="btn gh" id="prnReset">Сбросить</button></div><p class="note" id="prnV"></p></details>
  <p class="note">Для печати и работы берите PDF. PNG — большая картинка; мессенджеры сжимают фото, и значки становятся нечитаемыми, поэтому PNG отправляйте <b>файлом</b> («Документ»), а не как фото.</p>
  <div class="acts"><button class="btn sec" data-x="scheme">Схема PNG</button><button class="btn sec" data-x="preview">Превью стразами PNG</button><button class="btn sec" data-x="xlsx">Список страз Excel</button><button class="btn gh" data-x="csv">CSV</button><button class="btn gh" data-x="copy">Копировать список</button></div>
  <div id="expOut"></div>
@@ -529,8 +530,10 @@ function hash(i){let h=Math.imul(i+1,2654435761)>>>0;h^=h>>>15;h=Math.imul(h,224
 function pos(x,y,p=P){switch(p.layout){
  case'hexh':return[x+.5+(y&1?.5:0),y*HX+.5];
  case'hexv':return[x*HX+.5,y+.5+(x&1?.5:0)];
- case'rand':{const i=y*p.cols+x;return[x+.5+(hash(i)-.5)*.42,y+.5+(hash(i+7777777)-.5)*.42]}
+ case'rand':{const i=y*p.cols+x,j=randJ(p);return[x+.5+(hash(i)-.5)*j,y+.5+(hash(i+7777777)-.5)*j]}
  default:return[x+.5,y+.5]}}
+// россыпь: страз сдвигается случайно, но не дальше, чем позволяет зазор, — соседние не налезают друг на друга
+function randJ(p){const sl=p.slots;let mx=0;if(sl)for(const x of sl){const e=+x.mm*(slotShape(x)!=='circle'?1.42:1);if(e>mx)mx=e}return p.pitch>0&&mx>0?Math.max(0,Math.min(.42,(p.pitch-mx)/p.pitch)):.42}
 function ext(p=P){switch(p.layout){case'hexh':return[p.cols+.5,(p.rows-1)*HX+1];case'hexv':return[(p.cols-1)*HX+1,p.rows+.5];default:return[p.cols,p.rows]}}
 function dims(w,h,layout,pitch){const a=w*10/pitch,b=h*10/pitch;let c,r;
  if(layout==='hexh'){c=Math.round(a-.5);r=Math.floor((b-1)/HX)+1}else if(layout==='hexv'){c=Math.floor((a-1)/HX)+1;r=Math.round(b-.5)}else{c=Math.round(a);r=Math.round(b)}
@@ -1260,8 +1263,14 @@ function shapePoly(sh){const P2=[],arc=(cx,cy,r,a0,a1,n)=>{for(let k=0;k<=n;k++)
   case'drop':P2.push(0,-1);arc(0,.36,.64,-.35,Math.PI+.35,14);return P2;case'oval':for(let k=0;k<24;k++){const a=k/24*6.2832;P2.push(Math.cos(a)*.72,Math.sin(a))}return P2;
   case'nav':for(let k=0;k<=12;k++){const t=k/12;P2.push(.95*2*t*(1-t),-1+2*t)}for(let k=1;k<12;k++){const t=k/12;P2.push(-.95*2*t*(1-t),1-2*t)}return P2;
   case'star':for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?.45:1;P2.push(Math.cos(a)*rr,Math.sin(a)*rr)}return P2;default:return null}}
+// поправка принтера (15.12): если принтер печатает чуть крупнее/мельче по ширине или по высоте, PDF заранее растягивается обратно
+function prnCorr(){try{const o=JSON.parse(ls.get('strazo.prn')||'{}');const ok=v=>isFinite(v)&&v>.9&&v<1.1;return{x:ok(+o.x)?+o.x:1,y:ok(+o.y)?+o.y:1}}catch(e){return{x:1,y:1}}}
+const u16hex=t=>'<FEFF'+[...String(t)].map(ch=>{const c=ch.codePointAt(0);if(c<0x10000)return c.toString(16).padStart(4,'0');const v=c-0x10000;return((0xD800|v>>10).toString(16)+(0xDC00|v&1023).toString(16))}).join('').toUpperCase()+'>';
 async function makePDF(colorMode,mirror){const under=colorMode===2;mirror=!!mirror&&under;
- const PT=72/25.4,PW=595.28,PH=841.89,M=10,HEAD=14,FOOT=14,aw=210-2*M,ah=297-2*M-HEAD-FOOT;
+ const PT=72/25.4,PW=595.28,PH=841.89,M=10,HEAD=14,FOOT=14,aw=210-2*M,ah=297-2*M-HEAD-FOOT,COR=prnCorr();
+ // рамка банковской карты 85,6×53,98 мм — аннотация PDF: тонкий контур, печатается, в Adobe Reader / Foxit / Edge её можно двигать мышкой
+ const CW=85.6,CH=53.98,cards=[],cardAt=(pi,lx,ty)=>cards.push({pi,lx,ty});
+ const free=(w,h,aw0,ah0)=>{const r=200-(M+w),b=297-M-FOOT-(M+HEAD+h);if(r>=CW+6)return[M+w+(r-CW)/2,M+HEAD+Math.max(2,Math.min(20,(ah0-CH)/2))];if(b>=CH+6)return[M+Math.max(2,Math.min(20,(aw0-CW)/2)),M+HEAD+h+(b-CH)/2];return[200-CW-4,297-M-FOOT-CH-4]};
  const code=schemeCode(),[ew,eh]=ext(),Wmm=ew*P.pitch,Hmm=eh*P.pitch,nx=Math.ceil(Wmm/aw-1e-6),ny=Math.ceil(Hmm/ah-1e-6),total=nx*ny;
  const f=n=>(Math.round(n*100)/100).toString(),X=mmx=>mmx*PT,Y=mmy=>PH-mmy*PT;
  const circ=(cx,cy,r)=>{const k=.5523*r;return`${f(cx+r)} ${f(cy)} m ${f(cx+r)} ${f(cy+k)} ${f(cx+k)} ${f(cy+r)} ${f(cx)} ${f(cy+r)} c ${f(cx-k)} ${f(cy+r)} ${f(cx-r)} ${f(cy+k)} ${f(cx-r)} ${f(cy)} c ${f(cx-r)} ${f(cy-k)} ${f(cx-k)} ${f(cy-r)} ${f(cx)} ${f(cy-r)} c ${f(cx+k)} ${f(cy-r)} ${f(cx+r)} ${f(cy-k)} ${f(cx+r)} ${f(cy)} c`};
@@ -1285,32 +1294,45 @@ async function makePDF(colorMode,mirror){const under=colorMode===2;mirror=!!mirr
    if(P.slots.length>1){const sz=r*.75;s+=`${dark?'0 0 0':'1 1 1'} rg BT /F1 ${f(sz)} Tf ${f(cx+r*.45)} ${f(cy-r*.95)} Td (${P.sz[i]+1}) Tj ET\n`}}
   if(cl)s+='Q q\n';
   // линейка 10 см для проверки масштаба
-  const ry=297-M-4;s+=`0 G 0.6 w ${f(X(M))} ${f(Y(ry))} m ${f(X(M+100))} ${f(Y(ry))} l S\n`;for(let k=0;k<=10;k++)s+=`${f(X(M+k*10))} ${f(Y(ry))} m ${f(X(M+k*10))} ${f(Y(ry-(k%5?2:4)))} l S\n`;
+  const ry=297-M-4;s+=`0 G 0.6 w ${f(X(M))} ${f(Y(ry))} m ${f(X(M+100))} ${f(Y(ry))} l S\n`;for(let k=0;k<=10;k++)s+=`${f(X(M+k*10))} ${f(Y(ry))} m ${f(X(M+k*10))} ${f(Y(ry-(k%5?2:4)))} l S\n`;for(let k=1;k<20;k+=2)s+=`0.3 w ${f(X(M+k*5))} ${f(Y(ry))} m ${f(X(M+k*5))} ${f(Y(ry-1))} l S 0.6 w\n`;
+  // вертикальная линейка 20 см в левом поле (высота тоже проверяется: принтер часто тянет бумагу неточно)
+  const rx=M-1.5,r0=M+HEAD;s+=`0 G 0.6 w ${f(X(rx))} ${f(Y(r0))} m ${f(X(rx))} ${f(Y(r0+200))} l S\n`;for(let k=0;k<=20;k++)s+=`${f(X(rx))} ${f(Y(r0+k*10))} m ${f(X(rx-(k%5?2:4)))} ${f(Y(r0+k*10))} l S\n`;for(let k=1;k<40;k+=2)s+=`0.3 w ${f(X(rx))} ${f(Y(r0+k*5))} m ${f(X(rx-1))} ${f(Y(r0+k*5))} l S 0.6 w\n`;
+  {const[cl0,ct0]=free(Math.min(aw,Wmm-x0),Math.min(ah,Hmm-y0),Math.min(aw,Wmm-x0),Math.min(ah,Hmm-y0));cardAt(pages.length,cl0,ct0)}
   let mk='0 G 0.35 w\n';for(const[gx,gy,sx,sy]of[[0,0,-1,-1],[Wmm,0,1,-1],[0,Hmm,-1,1],[Wmm,Hmm,1,1]]){if(gx<x0-1e-6||gx>x0+aw+1e-6||gy<y0-1e-6||gy>y0+ah+1e-6)continue;const ax=gx+ox,ay=gy+oy;
    mk+=`${f(X(ax+sx*1.2))} ${f(Y(ay))} m ${f(X(ax+sx*5.2))} ${f(Y(ay))} l S ${f(X(ax))} ${f(Y(ay+sy*1.2))} m ${f(X(ax))} ${f(Y(ay+sy*5.2))} l S\n`}
   s+='Q\n';pages.push({s,tx,ty,mk})}
  // подписи (кириллица — картинками)
  const nm=P.name||'Схема',[wc,hc]=cmWH(),kind=under?(mirror?'ПОДЛОЖКА ЗЕРКАЛЬНО':'подложка'):colorMode?'схема в цвете':'схема';
- const heads=[];for(const pg of pages)heads.push(await textJpeg([[`Стразия · ${nm} · ${kind} · код ${code} · лист ${pages.indexOf(pg)+1} из ${total} (ряд ${pg.ty+1}, колонка ${pg.tx+1})`,3.2,700],[`Масштаб 1:1, печать «Фактический размер» (100%). Уголки — края картины: совмещайте по ним схему и подложку с одинаковым кодом.`,2.6,500]],aw,HEAD-2));
- const foot=await textJpeg([['10 см — проверьте линейкой. © 2026 Стразия',2.6,500]],80,4);
+ const heads=[];for(const pg of pages)heads.push(await textJpeg([[`Стразия · ${nm} · ${kind} · код ${code} · лист ${pages.indexOf(pg)+1} из ${total} (ряд ${pg.ty+1}, колонка ${pg.tx+1})`,3.2,700],[`Масштаб 1:1: печать «Фактический размер» (100%). Проверка: линейка 10 см внизу и 20 см слева, розовая рамка — банковская карта 85,6×54 мм (её можно двигать мышкой). Уголки — края картины: по ним совмещайте схему и подложку с одинаковым кодом.${COR.x!==1||COR.y!==1?` Поправка принтера: ширина ${num(Math.round(COR.x*1000)/10)}%, высота ${num(Math.round(COR.y*1000)/10)}%.`:''}`,2.4,500]],aw,HEAD-2));
+ const foot=await textJpeg([['← 10 см. Слева линейка 20 см. © 2026 Стразия',2.6,500]],80,4);
  // легенда
  const it=items(),perPage=34,legPages=Math.max(1,Math.ceil(it.length/perPage)),legs=[];
- for(let lp=0;lp<legPages;lp++){const part=it.slice(lp*perPage,(lp+1)*perPage);legs.push(await textJpeg([[`Стразия · ${nm} — список страз${legPages>1?' ('+(lp+1)+'/'+legPages+')':''}`,4.5,800],[`${num(wc)}×${num(hc)} см · ${fmt(totalStones())} страз · ${colTxt()} · ${slotsSummary()} · листов: ${total}`,3,500],[`Код схемы ${code}. Если код на схеме и на подложке одинаковый — выкладка совпадает стразу в страз.`,3,600]],190,277,{draw:(x,d)=>{part.forEach(([ci,si,n],j)=>{const c=P.colors[ci],y=(27+j*7.2)*d,r=2.8*d;x.fillStyle=rgb(c);x.beginPath();x.arc(4*d,y,r,0,6.2832);x.fill();x.strokeStyle='#888';x.lineWidth=1;x.stroke();drawMark(x,mkOf(c,ci),4*d,y,r*.72,txtOn(c));x.beginPath();x.arc(13*d,y,r,0,6.2832);x.strokeStyle='#666';x.stroke();drawMark(x,mkOf(c,ci),13*d,y,r*.72,'#000');x.fillStyle='#222';x.font=`600 ${3.2*d}px StrMont,sans-serif`;x.textBaseline='middle';x.fillText(`${lbl(c)}${P.slots.length>1?' · размер '+(si+1)+': '+sizeTxt(P.slots[si].mm):''} — ${fmt(need(n))} шт (${mkName(mkOf(c,ci))})`,20*d,y)})}}))}
+ for(let lp=0;lp<legPages;lp++){const part=it.slice(lp*perPage,(lp+1)*perPage),ly=10+27+part.length*7.2+4;if(!under&&ly+CH+10<=287)cardAt(pages.length+lp,10+2,ly+6);legs.push(await textJpeg([[`Стразия · ${nm} — список страз${legPages>1?' ('+(lp+1)+'/'+legPages+')':''}`,4.5,800],[`${num(wc)}×${num(hc)} см · ${fmt(totalStones())} страз · ${colTxt()} · ${slotsSummary()} · листов: ${total}`,3,500],[`Код схемы ${code}. Если код на схеме и на подложке одинаковый — выкладка совпадает стразу в страз.`,3,600]],190,277,{draw:(x,d)=>{part.forEach(([ci,si,n],j)=>{const c=P.colors[ci],y=(27+j*7.2)*d,r=2.8*d;x.fillStyle=rgb(c);x.beginPath();x.arc(4*d,y,r,0,6.2832);x.fill();x.strokeStyle='#888';x.lineWidth=1;x.stroke();drawMark(x,mkOf(c,ci),4*d,y,r*.72,txtOn(c));x.beginPath();x.arc(13*d,y,r,0,6.2832);x.strokeStyle='#666';x.stroke();drawMark(x,mkOf(c,ci),13*d,y,r*.72,'#000');x.fillStyle='#222';x.font=`600 ${3.2*d}px StrMont,sans-serif`;x.textBaseline='middle';x.fillText(`${lbl(c)}${P.slots.length>1?' · размер '+(si+1)+': '+sizeTxt(P.slots[si].mm):''} — ${fmt(need(n))} шт (${mkName(mkOf(c,ci))})`,20*d,y)});
+  if(!under&&ly+CH+10<=287){x.fillStyle='#c2185b';x.font=`700 ${3*d}px StrMont,sans-serif`;x.textBaseline='alphabetic';x.fillText('Проверка масштаба: приложите банковскую карту к розовой рамке — должна совпасть по ширине и высоте.',2*d,(ly-10+4.5)*d)}}}))}
  // сборка файла PDF
  const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=b=>{const u=typeof b==='string'?enc.encode(b):b;parts.push(u);len+=u.length};
  let nobj=0;const objs=[];const obj=()=>++nobj;
  const catalog=obj(),pagesId=obj(),font=obj();const pageIds=[];const work=[];
  const footId=obj();work.push({id:footId,img:foot});
- for(let i=0;i<pages.length;i++){const pid=obj(),cid=obj(),hid=obj();pageIds.push(pid);work.push({id:hid,img:heads[i]});work.push({id:cid,content:pages[i].s+`q ${f(aw*PT)} 0 0 ${f((HEAD-2)*PT)} ${f(X(M))} ${f(Y(M+HEAD-2))} cm /H Do Q\nq ${f(80*PT)} 0 0 ${f(4*PT)} ${f(X(M+105))} ${f(Y(297-M-1))} cm /F Do Q\n`+pages[i].mk});work.push({id:pid,page:{cid,res:`/XObject << /H ${hid} 0 R /F ${footId} 0 R >>`}})}
+ for(let i=0;i<pages.length;i++){const pid=obj(),cid=obj(),hid=obj();pageIds.push(pid);work.push({id:hid,img:heads[i]});work.push({id:cid,content:(COR.x!==1||COR.y!==1?`q ${COR.x.toFixed(5)} 0 0 ${COR.y.toFixed(5)} 0 ${f(PH*(1-COR.y))} cm\n`:'q\n')+pages[i].s+`q ${f(aw*PT)} 0 0 ${f((HEAD-2)*PT)} ${f(X(M))} ${f(Y(M+HEAD-2))} cm /H Do Q\nq ${f(80*PT)} 0 0 ${f(4*PT)} ${f(X(M+105))} ${f(Y(297-M-1))} cm /F Do Q\n`+pages[i].mk+'Q\n'});work.push({id:pid,page:{cid,res:`/XObject << /H ${hid} 0 R /F ${footId} 0 R >>`}})}
  for(const lg of(under?[]:legs)){const pid=obj(),cid=obj(),iid=obj();pageIds.push(pid);work.push({id:iid,img:lg});work.push({id:cid,content:`q ${f(190*PT)} 0 0 ${f(277*PT)} ${f(X(10))} ${f(Y(287))} cm /L Do Q\n`});work.push({id:pid,page:{cid,res:`/XObject << /L ${iid} 0 R >>`}})}
+ // рамки карты: одна общая картинка-внешний вид + аннотация на каждой странице
+ const cw=CW*PT*COR.x,ch=CH*PT*COR.y,rr=3.18*PT,apId=obj(),annOf={};
+ {const k=.5523*rr,a=.3,b=cw-.3,c=.3,d=ch-.3;const ap=`0.86 0.07 0.45 RG 0.5 w ${f(a+rr)} ${f(c)} m ${f(b-rr)} ${f(c)} l ${f(b-rr+k)} ${f(c)} ${f(b)} ${f(c+rr-k)} ${f(b)} ${f(c+rr)} c ${f(b)} ${f(d-rr)} l ${f(b)} ${f(d-rr+k)} ${f(b-rr+k)} ${f(d)} ${f(b-rr)} ${f(d)} c ${f(a+rr)} ${f(d)} l ${f(a+rr-k)} ${f(d)} ${f(a)} ${f(d-rr+k)} ${f(a)} ${f(d-rr)} c ${f(a)} ${f(c+rr)} l ${f(a)} ${f(c+rr-k)} ${f(a+rr-k)} ${f(c)} ${f(a+rr)} ${f(c)} c S\n0.86 0.07 0.45 rg BT /F1 5 Tf ${f(rr)} ${f(3)} Td (85,6 x 54 mm) Tj ET`;
+  work.push({id:apId,form:ap})}
+ for(const cd of cards){const id=obj(),l=cd.lx*PT*COR.x,t=PH-cd.ty*PT*COR.y;(annOf[cd.pi]=annOf[cd.pi]||[]).push(id);
+  work.push({id,raw:`<< /Type /Annot /Subtype /Square /Rect [${f(l)} ${f(t-ch)} ${f(l+cw)} ${f(t)}] /F 4 /C [0.86 0.07 0.45] /BS << /W 0.5 >> /T ${u16hex('Стразия')} /Contents ${u16hex('Банковская карта 85,6×54 мм — приложите свою. Рамку можно передвинуть мышкой.')} /NM (card${cd.pi+1}) /AP << /N ${apId} 0 R >> >>`})}
+ let pgN=0;for(const w of work)if(w.page){const a=annOf[pgN++];if(a)w.page.annots=a}
  push('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
  const put=async(id,body,stream)=>{offs[id]=len;push(`${id} 0 obj\n`);if(stream){push(body+`\nstream\n`);push(stream);push('\nendstream\nendobj\n')}else push(body+'\nendobj\n')};
- await put(catalog,`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+ await put(catalog,`<< /Type /Catalog /Pages ${pagesId} 0 R /ViewerPreferences << /PrintScaling /None >> >>`);
  await put(pagesId,`<< /Type /Pages /Count ${pageIds.length} /Kids [${pageIds.map(i=>i+' 0 R').join(' ')}] >>`);
  await put(font,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
  for(const w of work){if(w.img)await put(w.id,`<< /Type /XObject /Subtype /Image /Width ${w.img.w} /Height ${w.img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${w.img.b.length} >>`,w.img.b);
   else if(w.content!=null){const raw=enc.encode(w.content),z=await deflate(raw);await put(w.id,`<< /Length ${(z||raw).length}${z?' /Filter /FlateDecode':''} >>`,z||raw)}
-  else await put(w.id,`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PW} ${PH}] /Contents ${w.page.cid} 0 R /Resources << /Font << /F1 ${font} 0 R >> ${w.page.res} >> >>`)}
+  else if(w.form!=null){const raw=enc.encode(w.form);await put(w.id,`<< /Type /XObject /Subtype /Form /BBox [0 0 ${f(cw)} ${f(ch)}] /Resources << /Font << /F1 ${font} 0 R >> >> /Length ${raw.length} >>`,raw)}
+  else if(w.raw)await put(w.id,w.raw);
+  else await put(w.id,`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PW} ${PH}] /Contents ${w.page.cid} 0 R /Resources << /Font << /F1 ${font} 0 R >> ${w.page.res} >>${w.page.annots?` /Annots [${w.page.annots.map(i=>i+' 0 R').join(' ')}]`:''} >>`)}
  const xref=len;let xr=`xref\n0 ${nobj+1}\n0000000000 65535 f \n`;for(let i=1;i<=nobj;i++)xr+=String(offs[i]).padStart(10,'0')+' 00000 n \n';push(xr+`trailer\n<< /Size ${nobj+1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
  return{blob:new Blob(parts,{type:'application/pdf'}),sheets:total,nx,ny}}
 async function exportPDF(colorMode,mirror){const out=$('expOut');out.innerHTML='<p class="note">Готовлю PDF…</p>';
@@ -1319,6 +1341,10 @@ async function exportPDF(colorMode,mirror){const out=$('expOut');out.innerHTML='
   if(d){await d.save({filename:name,data:blob});out.insertAdjacentHTML('afterbegin',info);toast('PDF сохранён')}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();out.innerHTML=info}}
  catch(e){out.innerHTML='<p class="note">Не удалось сделать PDF: '+esc(e.message)+'</p>'}}
 
+function prnUI(){const c=prnCorr();$('prnV').textContent=c.x===1&&c.y===1?'Поправки нет — печать как есть.':`Сейчас поправка: ширина ${num(Math.round(c.x*1000)/10)}%, высота ${num(Math.round(c.y*1000)/10)}%. После поправки линейки и рамка карты на бумаге должны совпасть точно.`;$('prnX').value='';$('prnY').value=''}
+$('prnOk').onclick=()=>{const c=prnCorr(),a=$('prnX').value.trim(),b=$('prnY').value.trim(),mx=a?nv(a):10*1,my=b?nv(b):20;if(!(mx>=9&&mx<=11))return toast('Нижняя линейка: впишите от 9 до 11 см');if(!(my>=18&&my<=22))return toast('Левая линейка: впишите от 18 до 22 см');
+ const n={x:Math.round(c.x*10/mx*10000)/10000,y:Math.round(c.y*20/my*10000)/10000};if(n.x<.9||n.x>1.1||n.y<.9||n.y>1.1)return toast('Слишком большая разница — проверьте, что печать на 100%, а не «по размеру страницы»');ls.set('strazo.prn',JSON.stringify(n));prnUI();toast('Поправка запомнена. Сделайте PDF заново')};
+$('prnReset').onclick=()=>{ls.set('strazo.prn','{}');prnUI();toast('Поправка сброшена')};prnUI();
 // ===== натуральный размер на экране (1:1) =====
 let CAL=+(ls.get('strazo.cal')||1);
 const pxPerMm=()=>{let dpi=0;try{dpi=window.AndroidBridge&&AndroidBridge.dpi?+AndroidBridge.dpi():0}catch(e){}const css=dpi>0?dpi/(window.devicePixelRatio||1):96;return css/25.4*CAL};
@@ -1330,6 +1356,8 @@ $('cardOv').addEventListener('pointerdown',e=>{const o=e.currentTarget,r=o.getBo
  const mv=ev=>{cardPos=[Math.max(0,Math.min(sr.width,ev.clientX-sr.left-ox)),Math.max(0,Math.min(sr.height,ev.clientY-sr.top-oy))];cardUI()},up=()=>{o.removeEventListener('pointermove',mv);o.removeEventListener('pointerup',up)};
  o.addEventListener('pointermove',mv);o.addEventListener('pointerup',up)});
 cardUI();
+function zLay(){const h=stage.clientHeight,z=$('zoomi');if(!h)return;z.classList.toggle('two',h<274);z.classList.toggle('sm',h<168)}
+try{new ResizeObserver(zLay).observe(stage)}catch(e){addEventListener('resize',zLay)}zLay();
 function calUI(){cardUI();const w=85.6*pxPerMm();$('calCard').style.width=w+'px';$('calCard').style.height=(53.98*pxPerMm())+'px';$('calV').textContent=Math.round(CAL*100)+'%'}
 $('bCal').onclick=()=>{calUI();open('shCal')};
 $('calMinus').onclick=()=>{CAL=Math.max(.7,CAL-.005);ls.set('strazo.cal',CAL);calUI()};$('calPlus').onclick=()=>{CAL=Math.min(1.4,CAL+.005);ls.set('strazo.cal',CAL);calUI()};
@@ -1381,10 +1409,19 @@ FABSET.wz=h=>{S.bg=h;wzRender()};
 
 // ===== пошаговая воронка: изделие → ткань → цвета → стразы → фото → размер → проверка цветов =====
 let WZ={flow:'wear',i:0};
-const WSTEPS={wear:['item','fabric','colors','stone','photo','size'],photo:['colors','stone','photo','size']};
-const WT={item:'На что наносим?',fabric:'Какая ткань?',photo:'Какой рисунок?',stone:'Какие стразы?',colors:'Какие цвета?',size:'Какой размер рисунка?'};
+const WSTEPS={wear:['item','fabric','colors','stone','photo','size','layout'],photo:['colors','stone','photo','size','layout']};
+const WT={item:'На что наносим?',fabric:'Какая ткань?',photo:'Какой рисунок?',stone:'Какие стразы?',colors:'Какие цвета?',size:'Какой размер рисунка?',layout:'Как расположить стразы?'};
 const MPRE=[['2 размера',[2.1,2.9]],['3 размера',[2.1,2.9,4]],['4 размера',[2.1,2.9,4,4.8]]];
-function openWiz(flow){WZ={flow,i:0};wearFlow=flow==='wear';if(flow==='photo')S={...S,...PRESET.photo};else{const bg=S.bg;S={...S,...PRESET.wear,bg:bg==='#2b292c'?'#111111':bg}}wzRender();open('shWiz')}
+function openWiz(flow){WZ={flow,i:0};wearFlow=flow==='wear';if(flow==='photo')S={...S,...PRESET.photo};else{const bg=S.bg;S={...S,...PRESET.wear,bg:bg==='#2b292c'?'#111111':bg}}WZ.g0=S.gap;wzRender();open('shWiz')}
+// последний шаг мастера: расположение страз (по отзыву мамы 15.12)
+const WLAY=[['grid','Сетка','Ряды и столбцы ровно друг под другом. Классика для квадратных страз.'],['hexh','Соты горизонтальные','Каждый второй ряд сдвинут на полстраза — круглые ложатся плотнее, без дырок.'],['hexv','Соты вертикальные','То же, но сдвинут каждый второй столбец.'],['rand','Россыпью','Стразы слегка сдвинуты в случайные стороны — живой, «рассыпанный» вид. Между стразами оставлен зазор, чтобы не налезали.']];
+function layIcon(l){let o='';for(let y=0;y<4;y++)for(let x=0;x<5;x++){let cx=8+x*11,cy=7+y*10;if(l==='hexh'){cx+=y&1?5.5:0;cy=7+y*9.5}else if(l==='hexv'){cx=8+x*9.5;cy+=x&1?5:0}else if(l==='rand'){const h=hash(x*7+y*31);cx+=(h-.5)*5;cy+=(hash(x*13+y*5+99)-.5)*5}o+=l==='grid'?`<rect x="${cx-4.3}" y="${cy-4.3}" width="8.6" height="8.6" rx="1.2"/>`:`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${l==='rand'?3.6:4.6}"/>`}return`<svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true" style="fill:var(--acc);opacity:.85;flex:none">${o}</svg>`}
+function wzLayGap(l){const sl=slotsOf(S),mx=Math.max(...sl.map(x=>+x.mm)),fig=sl.some(x=>slotShape(x)!=='circle');if(l==='rand'){S.gap=Math.max(WZ.g0||0,Math.round(mx*(fig?.75:.35)*10)/10)}else S.gap=WZ.g0||0}
+function wzLayout(b){const cur=S.layout,g=S.gap;let h='<div style="display:grid;gap:8px">';
+ for(const[l,t,d]of WLAY){S.layout=l;wzLayGap(l);const{n,pitch}=wzEst(),[c,r]=dims(S.w,S.h,l,pitch),[ew,eh]=ext({layout:l,cols:c,rows:r});
+  h+=`<button class="wcard${cur===l?' on':''}" data-l="${l}" style="display:flex;gap:12px;align-items:center">${layIcon(l)}<span><b>${t}</b><small>${d}</small><small>≈ ${fmt(n)} страз · ${num(Math.round(ew*pitch)/10)}×${num(Math.round(eh*pitch)/10)} см</small></span></button>`}
+ S.layout=cur;S.gap=g;h+='</div><p class="note">Поменять можно и потом — в «Все настройки вручную» → «Ещё настройки».</p>';b.innerHTML=h;
+ b.onclick=e=>{const x=e.target.closest('[data-l]');if(!x)return;S.layout=x.dataset.l;wzLayGap(S.layout);wzLayout(b)}}
 const WFORMS=[['rd','Круглые'],['sq','Квадратные'],['drop','Капли'],['rect','Прямоугольники'],['other','Другие фигуры']];
 const WOTHER=['heart','star','tri','oval','nav','circle'],WROT=[0,45,90,135,180,270];
 const wzList=sl=>sl.kind==='rd'?SS.map(x=>x[1]):KSIZES[sl.kind]||KSIZES.fig;
@@ -1410,9 +1447,9 @@ function wzStone(b){const m=!!S.multi,t=wzTpl(),fm=wzForm(t),hasRot=fm==='drop'|
  b.innerHTML=h;
  b.onclick=e=>{const g=a=>e.target.closest('['+a+']'),q=(a)=>g(a)&&g(a).getAttribute(a);let x;
   if((x=q('data-m'))!==null){const was=wzTpl();S.multi=x==='1';if(S.multi&&S.mslots.length<2)S.mslots=MPRE[1][1].map(mm=>({kind:'rd',mm}));const nt=wzTpl();if(nt!==was){const{kind,shape,rot}=was;wzApply(sl=>{sl.kind=kind;sl.shape=shape;sl.rot=rot})}
-   if(S.multi&&WZ.flow==='photo')S.layout='hexh';if(S.multi)autoFrom();return wzStone(b)}
+   if(S.multi&&WZ.flow==='photo'){S.layout='hexh';S.gap=WZ.g0||0}if(S.multi)autoFrom();return wzStone(b)}
   if((x=q('data-f'))){wzApply(sl=>{if(x==='rd'||x==='sq'){sl.kind=x;sl.shape=undefined}else{sl.kind='fig';sl.shape=x==='other'?'heart':x}const L=wzList(sl);if(!L.some(v=>Math.abs(v-sl.mm)<.01)){sl.mm=L.reduce((a,c)=>Math.abs(c-sl.mm)<Math.abs(a-sl.mm)?c:a,L[0])}});if(S.multi){const u=[];S.mslots=S.mslots.filter(sl=>{const k=sl.mm.toFixed(2);if(u.includes(k))return false;u.push(k);return true});if(S.mslots.length<2){const L=wzList(S.mslots[0]),j=L.findIndex(v=>v>S.mslots[0].mm+.01);S.mslots.push({...S.mslots[0],mm:L[j<0?L.length-1:j]})}autoFrom()}
-   if(WZ.flow==='photo'&&!S.multi)S.layout=x==='sq'?'grid':'hexh';return wzStone(b)}
+   if(WZ.flow==='photo'&&!S.multi){S.layout=x==='sq'?'grid':'hexh';S.gap=WZ.g0||0}return wzStone(b)}
   if((x=q('data-sh'))){wzApply(sl=>sl.shape=x);return wzStone(b)}
   if((x=q('data-r'))!==null){wzApply(sl=>sl.rot=+x);return wzStone(b)}
   if((x=q('data-inv'))!==null){S.inv=x==='1';return wzStone(b)}
@@ -1443,6 +1480,7 @@ function wzRender(){const st=WSTEPS[WZ.flow],k=st[WZ.i],b=$('wzBody');$('wzT').t
   b.onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;S.cut=+x.dataset.c;wzRender()}}
  else if(k==='stone')wzStone(b);
  else if(k==='colors')wzColors(b);
+ else if(k==='layout')wzLayout(b);
  else if(k==='size'){const{n,pitch}=wzEst();b.innerHTML=`<div class="fl"><label>Ширина, см<input type="text" id="wzW" value="${cnum(S.w)}" min="2" max="200" inputmode="decimal"></label><label>Высота, см<input type="text" id="wzH" value="${cnum(S.h)}" min="2" max="200" inputmode="decimal"></label></div><button class="chip" id="wzAsp">Высота по пропорциям фото</button><p class="note">Шаг ${num(pitch)} мм · до <b>${fmt(n)}</b> страз.${WZ.flow==='wear'?' Для «'+GARM[TRY.g].t+'» обычно до '+GARM[TRY.g].area[2]+'×'+GARM[TRY.g].area[3]+' см.':''} После создания можно примерить и поменять размер.</p>`;
   const upd=()=>{const e2=wzEst();b.querySelector('.note b').textContent=fmt(e2.n)};$('wzW').oninput=e=>{S.w=Math.max(2,Math.min(200,nv(e.target.value)||2));upd()};$('wzH').oninput=e=>{S.h=Math.max(2,Math.min(200,nv(e.target.value)||2));upd()};$('wzAsp').onclick=()=>{if(!photo)return toast('Сначала выберите фото');S.h=Math.round(S.w*photo.naturalHeight/photo.naturalWidth);wzRender()};b.onclick=null}
  document.querySelectorAll('#wzBody [data-u]').forEach(x=>x.classList.toggle('on',x.dataset.u===UNIT))}
