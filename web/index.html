@@ -482,6 +482,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <div class="acts"><button class="btn sec" data-x="pdfu">PDF-подложка 1:1</button><button class="btn gh" data-x="pdfm">Подложка зеркально (термотрансфер)</button></div>
  <p class="note">Подложка — та же выкладка, только сплошным цветом под стразами, без значков. Уголки по краям картины одинаковые на схеме и подложке.</p>
  <p class="note">PDF — чёткие кружки в настоящем размере на листах А4, со значками цветов. Печатайте «Фактический размер» (100%). Для проверки на каждом листе: линейка 10 см внизу, 20 см слева и розовая рамка банковской карты — её можно передвинуть мышкой на пустое место (Adobe Reader, Edge).</p>
+ <details><summary>На экране в Adobe линейка не 10 см?</summary><p class="note">Это нормально: программа просмотра PDF на 100% показывает размер «примерно» — зависит от экрана. Бумага всё равно печатается точно. Чтобы и на экране было ровно: Adobe Acrobat → «Редактирование» → «Установки» → «Отображение страницы» → «Разрешение»: «Использовать заданное разрешение» и впишите число = прежнее × 10 ÷ сколько вышло (например, 96 × 10 ÷ 9,2 = <b>104</b>). Потом проверьте картой ещё раз.</p></details>
  <details id="prnBox"><summary>Принтер печатает не точно?</summary><p class="note">Напечатайте лист схемы на 100% и измерьте линейки обычной линейкой. Впишите, сколько получилось, — следующие PDF будут поправлены под ваш принтер (по ширине и по высоте отдельно).</p><div class="fl"><label>Нижняя «10 см» вышла, см<input type="text" id="prnX" placeholder="например 9,8" inputmode="decimal"></label><label>Левая «20 см» вышла, см<input type="text" id="prnY" placeholder="например 19,7" inputmode="decimal"></label></div><div class="acts"><button class="btn sec" id="prnOk">Запомнить поправку</button><button class="btn gh" id="prnReset">Сбросить</button></div><p class="note" id="prnV"></p></details>
  <p class="note">Для печати и работы берите PDF. PNG — большая картинка; мессенджеры сжимают фото, и значки становятся нечитаемыми, поэтому PNG отправляйте <b>файлом</b> («Документ»), а не как фото.</p>
  <div class="acts"><button class="btn sec" data-x="scheme">Схема PNG</button><button class="btn sec" data-x="preview">Превью стразами PNG</button><button class="btn sec" data-x="xlsx">Список страз Excel</button><button class="btn gh" data-x="csv">CSV</button><button class="btn gh" data-x="copy">Копировать список</button></div>
@@ -1109,13 +1110,13 @@ function listText(){return items().map(([ci,si,n])=>{const c=P.colors[ci];return
 $('bExp').onclick=()=>{$('expOut').innerHTML='';$('expCode').innerHTML=P?`Код этой схемы: <b>${schemeCode()}</b>. Он напечатан на каждом файле (PDF, PNG, подложка). Одинаковый код — одинаковая выкладка; другой код — это другая схема (например, сделанная заново под другой размер).`:'';open('shExp')};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const k=b.dataset.x,out=$('expOut');if(k==='pdf'||k==='pdfc'){exportPDF(k==='pdfc');return}if(k==='pdfu'||k==='pdfm'){exportPDF(2,k==='pdfm');return}
  if(k==='copy'){if(window.AndroidBridge){AndroidBridge.copy(listText());toast('Список скопирован');return}try{await navigator.clipboard.writeText(listText());toast('Список скопирован')}catch(e){out.innerHTML='<pre style="white-space:pre-wrap;font-size:13px"></pre>';out.firstChild.textContent=listText()}return}
- const d=await getDl(),name=`shema-${P.cols}x${P.rows}-${schemeCode()}`;
+ const d=await getDl(),name=projName()+' - список страз';
  if(k==='proj'){saveNow();const bl=projFile(),fn=projName()+'.strazia';if(d){try{await d.save({filename:fn,data:bl});toast('Файл проекта сохранён');return}catch(e){if(e.code==='declined')return}}const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();return}
  if(k==='mail'){mailAll(out);return}
  if(k==='csv'){const data='﻿'+csv();if(d){try{await d.save({filename:name+'.csv',data});toast('Файл сохранён')}catch(e){if(e.code!=='declined')out.innerHTML='<pre style="white-space:pre-wrap;font-size:12px"></pre>',out.firstChild.textContent=csv()}}else{out.innerHTML='<pre style="white-space:pre-wrap;font-size:12px"></pre>';out.firstChild.textContent=csv()}return}
  if(k==='xlsx'){const bl=xlsx(),fn=name+'.xlsx';if(d){try{await d.save({filename:fn,data:bl});toast('Файл Excel сохранён');return}catch(e){if(e.code==='declined')return}}const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return}
  const c=exportCanvas(k==='scheme'?'scheme':'preview');
- c.toBlob(async bl=>{if(d){try{await d.save({filename:`${name}-${k==='scheme'?'shema':'prevyu'}.png`,data:bl});toast('Файл сохранён');return}catch(e){if(e.code==='declined')return}}
+ c.toBlob(async bl=>{if(d){try{await d.save({filename:`${projName()} - ${k==='scheme'?'схема':'превью'}.png`,data:bl});toast('Файл сохранён');return}catch(e){if(e.code==='declined')return}}
   const u=URL.createObjectURL(bl);out.innerHTML=`<p class="note">Нажмите и удерживайте картинку, чтобы сохранить её.</p><img id="expImg" alt="Схема" src="${u}">`},'image/png')});
 
 // ===== калькулятор цен продавцов (цены меняются — храним историю) =====
@@ -1134,13 +1135,14 @@ $('seOk').onclick=()=>{const pack=nv($('sePack').value),bag=Math.round(nv($('seB
 $('seDel').onclick=()=>{if(seI<0)return;SELL.splice(seI,1);sellSave();close('shSell');sellRender()};
 
 // ===== файл проекта и «на почту» =====
-function projName(){return((P.name||'shema').replace(/[^\p{L}\p{N} _-]+/gu,' ').trim().replace(/\s+/g,'-').slice(0,40)||'shema')+'-'+schemeCode()}
+// имя файла: «Название 30x40 см UFT-X6G» — по нему сразу видно размер; только буквы, цифры, пробел, точка, _ и -
+function projName(){const[w,h]=cmWH(),c=v=>String(Math.round(v*10)/10);let n=(P.name||'Схема').replace(/[^\p{L}\p{N} _-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,40);n=n.replace(/\s*\d+([.,]\d+)?\s*[xх×]\s*\d+([.,]\d+)?\s*см\s*$/i,'').trim()||'Схема';return`${n} ${c(w)}x${c(h)} см ${schemeCode()}`}
 function projFile(){return new Blob([JSON.stringify({app:'Strazia',v:2,kind:'project',name:P.name||'',project:projJSON()})],{type:'application/octet-stream'})}
 const u8=async b=>new Uint8Array(await b.arrayBuffer());
 async function mailAll(out){out.innerHTML='<p class="note">Готовлю JPG, PDF и архив…</p>';
  try{saveNow();const nm=projName(),cv0=exportCanvas('preview'),kk=Math.min(1,2400/Math.max(cv0.width,cv0.height)),cv=document.createElement('canvas');cv.width=Math.round(cv0.width*kk);cv.height=Math.round(cv0.height*kk);{const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv0,0,0,cv.width,cv.height)}const jpg=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88)),sc=exportCanvas('scheme'),png=await new Promise(r=>sc.toBlob(r,'image/png')),{blob:pdf}=await makePDF(0),{blob:pdfu}=await makePDF(2);
-  const zip=new Blob([await (zipStore([[nm+'-shema.pdf',await u8(pdf)],[nm+'-podlozhka.pdf',await u8(pdfu)],[nm+'-prevyu.jpg',await u8(jpg)],[nm+'-shema.png',await u8(png)],[nm+'-spisok.xlsx',await u8(xlsx())],[nm+'.strazia',await u8(projFile())]])).arrayBuffer()],{type:'application/zip'});
-  const files=[[nm+'-prevyu.jpg',jpg],[nm+'-shema.pdf',pdf],[nm+'.zip',zip]];
+  const zip=new Blob([await (zipStore([[nm+' - схема.pdf',await u8(pdf)],[nm+' - подложка.pdf',await u8(pdfu)],[nm+' - превью.jpg',await u8(jpg)],[nm+' - схема.png',await u8(png)],[nm+' - список страз.xlsx',await u8(xlsx())],[nm+'.strazia',await u8(projFile())]])).arrayBuffer()],{type:'application/zip'});
+  const files=[[nm+' - превью.jpg',jpg],[nm+' - схема.pdf',pdf],[nm+'.zip',zip]];
   if(window.AndroidBridge){for(const[f,b]of files){const mime=f.endsWith('.jpg')?'image/jpeg':f.endsWith('.pdf')?'application/pdf':'application/zip';const r=AndroidBridge.save(f,mime,await blobB64(b));if(r!=='ok')throw new Error(r)}
    out.innerHTML=`<p class="note">Сохранено в «Загрузки/Strazia»: превью JPG, схема PDF и архив ZIP (в нём ещё подложка, PNG, Excel и файл проекта).${window.StraziaDesktop?' Открылась папка и письмо — перетащите три файла в письмо мышкой.':''}</p>`;
    try{AndroidBridge.shareRecent?AndroidBridge.shareRecent(3,'Схема из страз '+(P.name||'')+' · '+schemeCode()):AndroidBridge.shareLast()}catch(e){}return}
@@ -1293,7 +1295,7 @@ tc.addEventListener('pointermove',e=>{if(!tdrag||!tryG)return;TRY.x+=(e.clientX-
 tc.addEventListener('pointerup',()=>tdrag=null);tc.addEventListener('pointercancel',()=>tdrag=null);
 $('tryRegen').onclick=async()=>{if(!photo)return;if(P.photo&&photo.src!==P.photo)return toast('Фото этой схемы ещё загружается — попробуйте через секунду');const[wc,hc]=cmWH(),tw=TRY.tw,th=tw*hc/wc;const o={...S,...(P.gen||{}),w:Math.round(tw*10)/10,h:Math.round(th*10)/10,layout:P.layout,gap:P.gap,multi:P.multi,pal:P.pal,bg:P.bg};if(P.multi)o.mslots=P.slots.map(s=>({...s}));else o.slots=[{...P.slots[0]}];
  $('tryRegen').disabled=true;toast('Делаю новую схему под этот размер…');try{saveNow();const np=await generate(photo,o,()=>{});S={...S,w:o.w,h:o.h};const keep={price:P.price,spare:P.spare,bag:P.bag,extra:P.extra,id:newId(),name:(P.name||'Схема').replace(/ · \d+([.,]\d+)?×\d+([.,]\d+)? см$/,'')+' · '+num(o.w)+'×'+num(o.h)+' см'};P=norm(np);Object.assign(P,keep);P.photo=photo.src;if(P.layout==='grid'&&!P.multi)cleanup();undo=[];redo=[];await loadSrc();changed();fit();TRY.tw=null;drawTry();save();toast('Новая схема '+num(o.w)+'×'+num(o.h)+' см. Прежняя осталась в «Мои схемы» — её PDF к новой не подходит')}catch(err){toast('Ошибка: '+err.message)}finally{$('tryRegen').disabled=false}};
-$('tryPng').onclick=async()=>{const c=document.createElement('canvas'),d=2;c.width=tc.clientWidth*d;c.height=tc.clientHeight*d;c.getContext('2d').drawImage(tc,0,0,c.width,c.height);const bl=await new Promise(r=>c.toBlob(r,'image/png'));const dd=await getDl();if(dd){try{await dd.save({filename:`primerka-${TRY.g}.png`,data:bl});toast('Картинка сохранена')}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`primerka-${TRY.g}.png`;a.click()}};
+$('tryPng').onclick=async()=>{const c=document.createElement('canvas'),d=2;c.width=tc.clientWidth*d;c.height=tc.clientHeight*d;c.getContext('2d').drawImage(tc,0,0,c.width,c.height);const bl=await new Promise(r=>c.toBlob(r,'image/png'));const dd=await getDl();if(dd){try{await dd.save({filename:`${projName()} - примерка.png`,data:bl});toast('Картинка сохранена')}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`primerka-${TRY.g}.png`;a.click()}};
 new ResizeObserver(()=>{if($('shTry').classList.contains('on'))drawTry()}).observe(tc);
 
 // ===== надписи стразами =====
@@ -1449,7 +1451,7 @@ async function makePDF(colorMode,mirror){const under=colorMode===2;mirror=!!mirr
  const f=n=>(Math.round(n*100)/100).toString(),X=mmx=>mmx*PT,Y=mmy=>PH-mmy*PT;
  const circ=(cx,cy,r)=>{const k=.5523*r;return`${f(cx+r)} ${f(cy)} m ${f(cx+r)} ${f(cy+k)} ${f(cx+k)} ${f(cy+r)} ${f(cx)} ${f(cy+r)} c ${f(cx-k)} ${f(cy+r)} ${f(cx-r)} ${f(cy+k)} ${f(cx-r)} ${f(cy)} c ${f(cx-r)} ${f(cy-k)} ${f(cx-k)} ${f(cy-r)} ${f(cx)} ${f(cy-r)} c ${f(cx+k)} ${f(cy-r)} ${f(cx+r)} ${f(cy-k)} ${f(cx+r)} ${f(cy)} c`};
  const rgbp=c=>`${f(c.r/255)} ${f(c.g/255)} ${f(c.b/255)}`;
- const shp=(sl,cx,cy,r)=>{const pts=shapePoly(slotShape(sl));if(!pts)return circ(cx,cy,r);const a=slotRot(sl),co=Math.cos(a),si=Math.sin(a);let o='';for(let j=0;j<pts.length;j+=2){const u=pts[j],w=pts[j+1],px=u*co-w*si,py=u*si+w*co;o+=`${f(cx+px*r)} ${f(cy-py*r)} ${j?'l':'m'} `}return o+'h'};
+ const shp=(sl,cx,cy,r,mir)=>{const pts=shapePoly(slotShape(sl));if(!pts)return circ(cx,cy,r);const a=slotRot(sl),co=Math.cos(a),si=Math.sin(a);let o='';for(let j=0;j<pts.length;j+=2){const u=pts[j],w=pts[j+1],px=(u*co-w*si)*(mir?-1:1),py=u*si+w*co;o+=`${f(cx+px*r)} ${f(cy-py*r)} ${j?'l':'m'} `}return o+'h'};
  function markPDF(k,cx,cy,r,dark){let o=`${dark?'0 0 0':'1 1 1'} RG ${dark?'0 0 0':'1 1 1'} rg ${f(Math.max(.3,r*.2))} w 1 J 1 j\n`;
   for(const m of markPrims(k)){if(m.t==='L')o+=`${f(cx+m.p[0]*r)} ${f(cy-m.p[1]*r)} m ${f(cx+m.p[2]*r)} ${f(cy-m.p[3]*r)} l S\n`;else if(m.t==='P'){for(let i=0;i<m.p.length;i+=2)o+=`${f(cx+m.p[i]*r)} ${f(cy-m.p[i+1]*r)} ${i?'l':'m'} `;o+=m.f?'h f\n':'h S\n'}else if(m.t==='C')o+=circ(cx+m.x*r,cy-m.y*r,m.r*r)+(m.f?' f\n':' S\n');else{const sz=r*1.3;o+=`BT /F1 ${f(sz)} Tf ${f(cx-sz*.34)} ${f(cy-sz*.36)} Td (${m.s}) Tj ET\n`}}return o}
  const pages=[];
@@ -1458,9 +1460,9 @@ async function makePDF(colorMode,mirror){const under=colorMode===2;mirror=!!mirr
   if(!under)s+=`0.75 G 0.4 w ${f(X(M))} ${f(Y(M+HEAD+Math.min(ah,Hmm-y0)))} ${f(Math.min(aw,Wmm-x0)*PT)} ${f(Math.min(ah,Hmm-y0)*PT)} re S\n`;
   const x1=(x0+aw)/P.pitch,y1=(y0+ah)/P.pitch,grid=P.layout==='grid',cl=under?`${f(X(M))} ${f(Y(M+HEAD+Math.min(ah,Hmm-y0)))} ${f(Math.min(aw,Wmm-x0)*PT)} ${f(Math.min(ah,Hmm-y0)*PT)} re W n\n`:'';s+=cl;
   for(const i of cellsIn(mirror?(Wmm-x0-aw)/P.pitch:x0/P.pitch,y0/P.pitch,mirror?(Wmm-x0)/P.pitch:x1,y1)){const v=P.cells[i];if(v===EMPTY)continue;const[px,py]=pos(i%P.cols,(i/P.cols)|0),mx=mirror?Wmm-px*P.pitch:px*P.pitch,my=py*P.pitch;
-   if(under){// подложка: клетка целиком закрашена цветом страза, соседние клетки смыкаются без щелей
+   if(under){// подложка: каждый страз — своей настоящей формы и размера на своём месте (как ляжет), без наложения; зеркально — форма тоже отражена
     const c=P.colors[v];if(!(mx>x0-P.pitch&&mx<x0+aw+P.pitch&&my>y0-P.pitch&&my<y0+ah+P.pitch))continue;const cx=X(mx+ox),cy=Y(my+oy),h=P.pitch/2*PT;
-    s+=grid?`${rgbp(c)} rg ${f(cx-h-.15)} ${f(cy-h-.15)} ${f(2*h+.3)} ${f(2*h+.3)} re f\n`:`${rgbp(c)} rg ${circ(cx,cy,h*1.16)} f\n`;continue}
+    const sl=P.slots[P.sz[i]]||P.slots[0];s+=`${rgbp(c)} rg ${shp(sl,cx,cy,sl.mm/2*PT,mirror)} f\n`;continue}
    if(mx<x0||mx>=x0+aw||my<y0||my>=y0+ah)continue;
    const c=P.colors[v],sl=P.slots[P.sz[i]]||P.slots[0],r=sl.mm/2*PT,cx=X(mx+ox),cy=Y(my+oy),dark=colorMode?lab(c.r,c.g,c.b)[0]>55:true;
    s+=colorMode?`${rgbp(c)} rg 0.45 G 0.25 w ${shp(sl,cx,cy,r)} B\n`:`0.55 G 0.3 w ${shp(sl,cx,cy,r)} S\n`;
@@ -1510,7 +1512,7 @@ async function makePDF(colorMode,mirror){const under=colorMode===2;mirror=!!mirr
  const xref=len;let xr=`xref\n0 ${nobj+1}\n0000000000 65535 f \n`;for(let i=1;i<=nobj;i++)xr+=String(offs[i]).padStart(10,'0')+' 00000 n \n';push(xr+`trailer\n<< /Size ${nobj+1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
  return{blob:new Blob(parts,{type:'application/pdf'}),sheets:total,nx,ny}}
 async function exportPDF(colorMode,mirror){const out=$('expOut');out.innerHTML='<p class="note">Готовлю PDF…</p>';
- try{const{blob,sheets,nx,ny}=await makePDF(colorMode,mirror),d=await getDl(),name=`shema-${P.cols}x${P.rows}-${schemeCode()}${colorMode===2?(mirror?'-podlozhka-zerkalno':'-podlozhka'):colorMode?'-cvet':''}.pdf`;
+ try{const{blob,sheets,nx,ny}=await makePDF(colorMode,mirror),d=await getDl(),name=`${projName()} - ${colorMode===2?(mirror?'подложка зеркально':'подложка'):colorMode?'схема в цвете':'схема'}.pdf`;
   const info=`<p class="note">PDF 1:1 — ${sheets} лист(ов) А4 (${nx}×${ny})${colorMode===2?'':' + список страз'}. Печатайте «Фактический размер» (100%) и проверьте линейку 10 см.</p>`;
   if(d){await d.save({filename:name,data:blob});out.insertAdjacentHTML('afterbegin',info);toast('PDF сохранён')}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();out.innerHTML=info}}
  catch(e){out.innerHTML='<p class="note">Не удалось сделать PDF: '+esc(e.message)+'</p>'}}
