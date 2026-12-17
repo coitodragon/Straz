@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
     private var pageReady = false
     private var pendingShared: Uri? = null
     @Volatile private var lastSaved: Pair<Uri, String>? = null
+    private val recent = java.util.Collections.synchronizedList(mutableListOf<Pair<Uri, String>>())
 
     private val pickImage =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -251,6 +252,8 @@ class MainActivity : ComponentActivity() {
                 values.put(MediaStore.Downloads.IS_PENDING, 0)
                 resolver.update(uri, values, null, null)
                 lastSaved = uri to mime
+                recent.add(uri to mime)
+                while (recent.size > 8) recent.removeAt(0)
                 "ok"
             } catch (e: Exception) {
                 "Ошибка сохранения: ${e.message}"
@@ -271,6 +274,43 @@ class MainActivity : ComponentActivity() {
                     startActivity(Intent.createChooser(send, "Поделиться схемой"))
                 } catch (_: ActivityNotFoundException) {
                     Toast.makeText(this@MainActivity, "Нет приложений для отправки", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        /** Открывает последний сохранённый файл в подходящей программе (PDF-просмотрщик, галерея, Excel). */
+        @JavascriptInterface
+        fun openLast() {
+            val (uri, mime) = lastSaved ?: return
+            runOnUiThread {
+                val view = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, mime)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                try {
+                    startActivity(Intent.createChooser(view, "Открыть файл"))
+                } catch (_: ActivityNotFoundException) {
+                    Toast.makeText(this@MainActivity, "Нет программы, чтобы открыть этот файл", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        /** Отправляет несколько последних сохранённых файлов одним письмом (выбор почты в «Поделиться»). */
+        @JavascriptInterface
+        fun shareRecent(count: Int, subject: String) {
+            val list = recent.takeLast(count.coerceIn(1, 8))
+            if (list.isEmpty()) return
+            runOnUiThread {
+                val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                    type = "*/*"
+                    putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(list.map { it.first }))
+                    putExtra(Intent.EXTRA_SUBJECT, subject)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                try {
+                    startActivity(Intent.createChooser(send, "Отправить на почту"))
+                } catch (_: ActivityNotFoundException) {
+                    Toast.makeText(this@MainActivity, "Нет почтовой программы", Toast.LENGTH_SHORT).show()
                 }
             }
         }

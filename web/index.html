@@ -53,11 +53,14 @@ main{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0}
 #zoomi button[aria-pressed=true]{background:var(--acc);color:#fff}
 #cardOv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:3px solid #ff1f7a;border-radius:3.2mm;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff,0 2px 10px #0006;cursor:move;touch-action:none;user-select:none;z-index:3}
 #cardOv span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:8px;white-space:nowrap;background:#ff1f7a;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:10px;text-align:center;line-height:1.3}
-#cardOv[hidden]{display:none}#cardOv small{font-weight:500}
+#cardOv[hidden],#rulOv[hidden]{display:none}#rulOv{position:absolute;left:14px;top:62px;cursor:move;touch-action:none;user-select:none;z-index:3;filter:drop-shadow(0 1px 3px #0008)}
+#upd{display:none;align-items:center;gap:10px;padding:8px 12px;background:#fff3c4;color:#4a3b00;font-size:14px;border-bottom:1px solid #e8d27a}#upd.on{display:flex}#upd b{flex:1}#upd .btn{padding:6px 14px;min-height:0}
+#cardOv small{font-weight:500}
 #zoomi button{width:44px;height:44px;border-radius:12px;background:var(--card);box-shadow:0 1px 4px #0003;display:grid;place-items:center}
 #hint{position:absolute;left:10px;bottom:10px;background:var(--card);padding:4px 10px;border-radius:8px;font-size:13px;color:var(--mut);box-shadow:0 1px 4px #0002}
 </style>
 <div id="app">
+ <div id="upd" role="status"><b id="updT"></b><button class="btn" id="updGo">Скачать</button><button class="ib" id="updX" aria-label="Скрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <header class="bar">
   <h1 id="ttl">Стразия<small id="sub">Схема</small></h1>
   <button class="ib" id="bUndo" aria-label="Отменить"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
@@ -70,7 +73,7 @@ main{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0}
  <main>
   <div id="stage"><canvas id="cv"></canvas>
    <div id="zoomi"><button id="zIn" aria-label="Приблизить"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zOut" aria-label="Отдалить"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="z11" aria-label="Натуральный размер 1:1" style="font-weight:800;font-size:13px">1:1</button><button id="zFit" aria-label="Вся схема"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zCard" aria-label="Контур банковской карты для сверки 1:1" aria-pressed="false" title="Контур карты 1:1"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M6 15h4"/></svg></button></div>
-   <div id="cardOv" hidden><span>Карта 85,6×54 мм — приложите свою<br><small>рамку можно двигать</small></span></div><div id="hint"></div><div id="placeBar"><span>Двигайте надпись пальцем</span><button class="btn gh" id="plNo">Отмена</button><button class="btn" id="plOk">Поставить</button></div><div id="vq"><button data-m="round">Кружки</button><button data-m="crystal">Кристаллы</button></div>
+   <div id="rulOv" hidden></div><div id="cardOv" hidden><span>Карта 85,6×54 мм — приложите свою<br><small>рамку можно двигать</small></span></div><div id="hint"></div><div id="placeBar"><span>Двигайте надпись пальцем</span><button class="btn gh" id="plNo">Отмена</button><button class="btn" id="plOk">Поставить</button></div><div id="vq"><button data-m="round">Кружки</button><button data-m="crystal">Кристаллы</button></div>
   </div>
 <style>
 #tools{display:flex;flex-wrap:wrap;gap:4px;padding:4px 6px 6px;background:var(--card);border-top:1px solid var(--line);align-items:center}
@@ -136,6 +139,8 @@ h3{font-size:13px;margin:4px 0 6px;color:var(--mut);font-weight:700}
     </div>
     <p class="note">Свою цену для отдельного цвета задайте во вкладке «Цвета»: нажмите на цвет.</p>
     <div id="costList"></div>
+    <h3 style="margin-top:16px">Калькулятор: где дешевле</h3><p class="note">Впишите цены своих продавцов — цены меняются, поэтому у каждого видно, когда цена обновлена и какая была раньше. Расчёт — сколько стоят стразы этой схемы у каждого (пакетики целиком + доставка).</p>
+    <div id="sellList"></div><button class="btn sec" id="bAddSell" style="width:100%">+ Продавец</button>
    </div>
    <div class="pv" id="pStock"><div class="tot" id="stTot"></div><div class="acts"><button class="btn sec" id="bAddStock">+ Пакет на склад</button><button class="btn gh" id="bUseStock">Списать на эту схему</button></div><div id="stNeed"></div><div id="stList"></div><div id="palList"></div></div>
    <div class="pv" id="pView">
@@ -144,6 +149,7 @@ h3{font-size:13px;margin:4px 0 6px;color:var(--mut);font-weight:700}
     <h3>Ткань (фон)</h3>
     <div class="seg" id="segBgV"></div>
     <div class="acts"><button class="btn gh" id="bCutBg">Удалить фон</button><button class="btn gh" id="bFillBg">Заменить фон стразами…</button></div>
+    <div class="acts"><button class="btn gh" id="bMir">Отзеркалить выкладку ⇆</button><button class="btn gh" id="bRed">Уменьшить расход цветов</button></div>
     <button class="btn gh" id="bCal" style="width:100%">Проверить 1:1 по банковской карте</button>
     <h3>Слои</h3>
     <div class="seg"><button class="chip" id="tOrig">Оригинал поверх</button><button class="chip on" id="tGrid">Линии через 10</button></div>
@@ -382,10 +388,35 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <div class="acts wzn"><button class="btn gh" id="wzBack">Назад</button><button class="btn" id="wzNext">Далее</button></div>
 </div></div>
 
+<div class="sheet" id="shSell"><div class="sh">
+ <div class="shh"><h2 id="seTtl">Продавец</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="fl"><label style="grid-column:1/-1">Название (магазин, Ozon, WB, Авито…)<input type="text" id="seName"></label>
+  <label>Цена пакетика, ₽<input type="text" id="sePack" inputmode="decimal"></label><label>Страз в пакетике<input type="text" id="seBag" inputmode="numeric"></label>
+  <label>Доставка за заказ, ₽<input type="text" id="seShip" inputmode="decimal"></label><label>Заметка<input type="text" id="seNote" placeholder="размер, качество…"></label></div>
+ <p class="note" id="seHist"></p>
+ <div class="acts"><button class="btn gh" id="seDel">Удалить</button><button class="btn" id="seOk" style="flex:1">Сохранить</button></div>
+</div></div>
+<div class="sheet" id="shTune"><div class="sh">
+ <div class="shh"><h2>Настройте картинку</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <canvas id="tuCv" style="display:block;margin:0 auto 6px;max-width:100%;border-radius:10px;background:#eee"></canvas>
+ <p class="note" id="tuInfo" style="text-align:center;margin-top:0"></p>
+ <div class="rng"><span>Яркость</span><input type="range" id="tuBr" min="-50" max="50"><output id="tuBrO"></output></div>
+ <div class="rng"><span>Контраст</span><input type="range" id="tuCt" min="-50" max="50"><output id="tuCtO"></output></div>
+ <div class="rng"><span>Насыщенность</span><input type="range" id="tuSt" min="-50" max="50"><output id="tuStO"></output></div>
+ <div id="tuMulti"><h3>Размеры страз</h3>
+  <div class="rng"><span>Больше мелких ↔ больше крупных</span><input type="range" id="tuBal" min="-50" max="50"><output id="tuBalO"></output></div>
+  <div class="seg" id="tuSz"></div>
+  <div class="hrow" style="gap:8px"><input type="text" id="tuSzIn" inputmode="decimal" placeholder="размер, мм" style="max-width:130px"><button class="chip" id="tuSzAdd">+ Добавить размер</button></div></div>
+ <label class="chk" id="tuReflL"><input type="checkbox" id="tuRefl"> <span><b>Учитывать рефлекс</b><small style="display:block;color:var(--mut)">Страз отражает соседние — цвета подбираются так, чтобы картина смотрелась как на фото уже в стразах</small></span></label>
+ <div class="acts"><button class="btn gh" id="tuMir">Отзеркалить ⇆</button><button class="btn gh" id="tuReset">Сбросить</button></div>
+ <div class="acts wzn"><button class="btn" id="tuOk" style="flex:1">Дальше — проверить цвета</button></div>
+</div></div>
 <div class="sheet" id="shFix"><div class="sh">
  <div class="shh"><h2>Проверьте цвета</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <p class="note">Схема готова: <b id="fixInfo"></b>. Уберите лишние цвета — например, чёрный, если ткань чёрная. Или замените оттенок.</p>
  <div id="fixList"></div>
+ <details id="redBox" style="margin-top:10px"><summary><b>Уменьшить расход</b> — объединить похожие цвета</summary><p class="note">Похожие оттенки (например, салатовый и светло-зелёный) заменяются одним — тем, которого больше. Меньше разных пакетиков покупать.</p>
+  <div class="rng"><span>Насколько похожие</span><input type="range" id="redT" min="3" max="30" value="10"><output id="redO"></output></div><div id="redList" class="note"></div><button class="btn sec" id="redGo" style="width:100%">Объединить</button></details>
  <div class="acts wzn"><button class="btn gh" id="fixUndo">Отменить</button><button class="btn" id="fixOk">Готово</button></div>
 </div></div>
 
@@ -395,7 +426,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <div id="libList"></div>
  <div class="acts"><button class="btn sec" id="libCopy">Сохранить копию текущей</button></div>
  <h3>Резервная копия</h3>
- <div class="acts"><button class="btn gh" id="libBackup">Все схемы в файл</button><label class="btn gh">Загрузить из файла<input type="file" id="libRestore" accept=".json,application/json" hidden></label></div>
+ <div class="acts"><button class="btn gh" id="libBackup">Все схемы в файл</button><label class="btn gh">Загрузить из файла<input type="file" id="libRestore" accept=".strazia,.json,application/json" hidden></label></div>
  <p class="note">Перед удалением или переустановкой приложения сохраните копию в файл — иначе схемы пропадут вместе с приложением.</p>
 </div></div>
 
@@ -413,6 +444,9 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <p class="note">Приложите к экрану банковскую карту. Кнопками − и + добейтесь, чтобы рамка совпала с картой. После этого кнопка «1:1» показывает схему в натуральную величину — можно выкладывать прямо по планшету.</p>
  <div id="calCard">банковская карта</div>
  <div class="hrow"><button class="chip" id="calMinus" style="min-width:56px;font-size:20px">−</button><b id="calV"></b><button class="chip" id="calPlus" style="min-width:56px;font-size:20px">+</button></div>
+ <h3>Или по обычной линейке</h3><p class="note">Включите карту (5-я кнопка у масштаба) — рядом появится уголок-линейка 10×10 см. Приложите настоящую линейку и впишите, сколько сантиметров вышло на экране.</p>
+ <div class="fl"><label>Экранные «10 см» вышли, см<input type="text" id="calCm" inputmode="decimal" placeholder="например 9,7"></label></div><button class="btn sec" id="calCmOk" style="width:100%;margin-bottom:8px">Подогнать</button>
+ <p class="note">Важно: PDF в программе просмотра на 100% показывается <b>не</b> в натуральную величину — это зависит от экрана. Натуральный размер PDF — только на бумаге (печать «Фактический размер»). На экране точный размер — кнопкой «1:1» здесь, в программе.</p>
  <button class="btn gh" id="calReset" style="width:100%">Сбросить</button>
 </div></div>
 
@@ -447,6 +481,9 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <details id="prnBox"><summary>Принтер печатает не точно?</summary><p class="note">Напечатайте лист схемы на 100% и измерьте линейки обычной линейкой. Впишите, сколько получилось, — следующие PDF будут поправлены под ваш принтер (по ширине и по высоте отдельно).</p><div class="fl"><label>Нижняя «10 см» вышла, см<input type="text" id="prnX" placeholder="например 9,8" inputmode="decimal"></label><label>Левая «20 см» вышла, см<input type="text" id="prnY" placeholder="например 19,7" inputmode="decimal"></label></div><div class="acts"><button class="btn sec" id="prnOk">Запомнить поправку</button><button class="btn gh" id="prnReset">Сбросить</button></div><p class="note" id="prnV"></p></details>
  <p class="note">Для печати и работы берите PDF. PNG — большая картинка; мессенджеры сжимают фото, и значки становятся нечитаемыми, поэтому PNG отправляйте <b>файлом</b> («Документ»), а не как фото.</p>
  <div class="acts"><button class="btn sec" data-x="scheme">Схема PNG</button><button class="btn sec" data-x="preview">Превью стразами PNG</button><button class="btn sec" data-x="xlsx">Список страз Excel</button><button class="btn gh" data-x="csv">CSV</button><button class="btn gh" data-x="copy">Копировать список</button></div>
+ <h3>Отправить и перенести</h3>
+ <div class="acts"><button class="btn" data-x="mail">Отправить на почту: JPG + PDF + ZIP</button><button class="btn sec" data-x="proj">Файл проекта (править на компьютере)</button></div>
+ <p class="note">Файл проекта (.strazia) — схема целиком, со всеми цветами и настройками. Перешлите его на компьютер и откройте: «Мои схемы» → «Загрузить из файла». Там можно править дальше.</p>
  <div id="expOut"></div>
 </div></div>
 <div id="toast"></div>
@@ -513,7 +550,7 @@ const b64d=s=>{const t=atob(s),b=new Uint8Array(t.length);for(let i=0;i<t.length
 
 // ===== состояние =====
 let P=null; // проект
-let S={w:30,h:40,k:30,br:0,ct:0,st:0,multi:false,slots:[{kind:'sq',mm:2.5}],mslots:[{kind:'rd',mm:2,from:0},{kind:'rd',mm:2.8,from:33},{kind:'rd',mm:4,from:67}],layout:'grid',gap:0,pal:'dmc',bg:'#2b292c',skip:0,cut:0,inv:false};
+let S={w:30,h:40,k:30,br:0,ct:0,st:0,bal:0,refl:false,multi:false,slots:[{kind:'sq',mm:2.5}],mslots:[{kind:'rd',mm:2,from:0},{kind:'rd',mm:2.8,from:33},{kind:'rd',mm:4,from:67}],layout:'grid',gap:0,pal:'dmc',bg:'#2b292c',skip:0,cut:0,inv:false};
 let slotSel=0,photo=null;
 let tool='pan',bsize=1,bslot=-1,brushCode=null,mode='round',showOrig=false,showGrid=true,hl=-1;
 let undo=[],redo=[];
@@ -528,8 +565,8 @@ const slotsOf=o=>o.multi?o.mslots:o.slots;
 const HX=Math.sqrt(3)/2;
 function hash(i){let h=Math.imul(i+1,2654435761)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return(h>>>0)/4294967296}
 function pos(x,y,p=P){switch(p.layout){
- case'hexh':return[x+.5+(y&1?.5:0),y*HX+.5];
- case'hexv':return[x*HX+.5,y+.5+(x&1?.5:0)];
+ case'hexh':return[x+.5+((y+(p.par|0))&1?.5:0),y*HX+.5];
+ case'hexv':return[x*HX+.5,y+.5+((x+(p.par|0))&1?.5:0)];
  case'rand':{const i=y*p.cols+x,j=randJ(p);return[x+.5+(hash(i)-.5)*j,y+.5+(hash(i+7777777)-.5)*j]}
  default:return[x+.5,y+.5]}}
 // россыпь: страз сдвигается случайно, но не дальше, чем позволяет зазор, — соседние не налезают друг на друга
@@ -539,11 +576,14 @@ function dims(w,h,layout,pitch){const a=w*10/pitch,b=h*10/pitch;let c,r;
  if(layout==='hexh'){c=Math.round(a-.5);r=Math.floor((b-1)/HX)+1}else if(layout==='hexv'){c=Math.floor((a-1)/HX)+1;r=Math.round(b-.5)}else{c=Math.round(a);r=Math.round(b)}
  return[Math.max(2,c),Math.max(2,r)]}
 function cellAtW(wx,wy){let x,y;
- if(P.layout==='hexh'){y=Math.round((wy-.5)/HX);x=Math.floor(wx-(y&1?.5:0))}else if(P.layout==='hexv'){x=Math.round((wx-.5)/HX);y=Math.floor(wy-(x&1?.5:0))}else{x=Math.floor(wx);y=Math.floor(wy)}
+ const pr=P.par|0;if(P.layout==='hexh'){y=Math.round((wy-.5)/HX);x=Math.floor(wx-((y+pr)&1?.5:0))}else if(P.layout==='hexv'){x=Math.round((wx-.5)/HX);y=Math.floor(wy-((x+pr)&1?.5:0))}else{x=Math.floor(wx);y=Math.floor(wy)}
  let best=null,bd=1e9;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=P.cols||Y>=P.rows)continue;const[px,py]=pos(X,Y),d=(px-wx)**2+(py-wy)**2;if(d<bd){bd=d;best=[X,Y]}}
  return bd<.7?best:null}
 function nbrs(i){const W=P.cols,x=i%W,y=(i/W)|0,o=[];const add=(X,Y)=>{if(X>=0&&Y>=0&&X<W&&Y<P.rows)o.push(Y*W+X)};add(x-1,y);add(x+1,y);add(x,y-1);add(x,y+1);
- if(P.layout==='hexh'){const s=y&1?1:-1;add(x+s,y-1);add(x+s,y+1)}else if(P.layout==='hexv'){const s=x&1?1:-1;add(x-1,y+s);add(x+1,y+s)}return o}
+ const pr=P.par|0;if(P.layout==='hexh'){const s=(y+pr)&1?1:-1;add(x+s,y-1);add(x+s,y+1)}else if(P.layout==='hexv'){const s=(x+pr)&1?1:-1;add(x-1,y+s);add(x+1,y+s)}return o}
+// зеркало слева-направо: клетки переставляются, у сот меняется чётность сдвинутых рядов/столбцов — выкладка точно зеркальная
+function mirrorP(){const W=P.cols,H=P.rows,c=new Uint16Array(P.cells.length),z=new Uint8Array(P.sz.length);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const a=y*W+x,b=y*W+(W-1-x);c[b]=P.cells[a];z[b]=P.sz[a]}P.cells=c;P.sz=z;
+ if(P.layout==='hexh')P.par=(P.par|0)^1;else if(P.layout==='hexv'&&!(W&1))P.par=(P.par|0)^1;P.mir=!P.mir}
 function cmWH(){const[ew,eh]=ext();return[ew*P.pitch/10,eh*P.pitch/10]}
 function norm(p){if(!p.slots)p.slots=[{kind:p.drill==='rd'?'rd':'sq',mm:p.drill==='rd'?2.8:2.5}];p.layout=p.layout||'grid';p.gap=+p.gap||0;p.pal=p.pal||'dmc';p.bg=p.bg||'#2b292c';
  if(!p.pitch)p.pitch=Math.max(...p.slots.map(s=>+s.mm))+p.gap;if(!p.sz||p.sz.length!==p.cells.length)p.sz=new Uint8Array(p.cells.length);p.multi=p.slots.length>1;return p}
@@ -584,7 +624,7 @@ async function generate(img,opt,onp){
  if(opt.skip>0){const bc=hex2(opt.bg),bl=lab(bc.r,bc.g,bc.b),t=opt.skip**2;for(let i=0;i<n;i++)if(!empty[i]&&(L[i*3]-bl[0])**2+(L[i*3+1]-bl[1])**2+(L[i*3+2]-bl[2])**2<t)empty[i]=1}
  // разноразмерные: размер по яркости
  const sz=new Uint8Array(n);
- if(multi){const fr=slots.map(s=>+s.from||0);for(let i=0;i<n;i++){if(empty[i])continue;let v=L[i*3];if(opt.inv)v=100-v;let k=-1;for(let j=0;j<fr.length;j++)if(v>=fr[j])k=j;if(k<0)empty[i]=1;else sz[i]=k}}
+ if(multi){const fr=slots.map(s=>+s.from||0);for(let i=0;i<n;i++){if(empty[i])continue;let v=L[i*3];if(opt.inv)v=100-v;v=Math.max(0,Math.min(100,v+(+opt.bal||0)*.8));let k=-1;for(let j=0;j<fr.length;j++)if(v>=fr[j])k=j;if(k<0)empty[i]=1;else sz[i]=k}}
  const live=[];for(let i=0;i<n;i++)if(!empty[i])live.push(i);
  if(!live.length)throw new Error('на схеме не осталось страз — ослабьте удаление фона');
  onp(.2);await new Promise(r=>setTimeout(r));
@@ -602,24 +642,28 @@ async function generate(img,opt,onp){
  for(const c of C){const s=PL.map(dm=>[d2(c,dm.L),dm]).sort((a,b)=>a[0]-b[0]);for(const[,dm]of s){if(!used.has(dm.code)){used.add(dm.code);chosen.push(dm);break}}}
  const cells=new Uint16Array(n);
  for(let i=0;i<n;i++){if(empty[i]){cells[i]=EMPTY;continue}const p=[L[i*3],L[i*3+1],L[i*3+2]];let b=0,bd=1e18;for(let k=0;k<chosen.length;k++){const dd=d2(p,chosen[k].L);if(dd<bd){bd=dd;b=k}}cells[i]=b}
+ // рефлекс: страз отражает соседей — видимый цвет ≈ 75 % свой + 25 % средний соседей; подбираем страз так, чтобы ВИДИМЫЙ цвет был ближе к фото
+ if(opt.refl&&chosen.length>1){const w=.25,CL=chosen.map(c=>c.L);for(let it=0;it<3;it++){const prev=cells.slice();let ch=0;
+  for(let i=0;i<n;i++){if(prev[i]===EMPTY)continue;const x=i%cols,y=(i/cols)|0;let a=0,b2=0,c2=0,m=0;for(const j of[x>0?i-1:-1,x<cols-1?i+1:-1,y>0?i-cols:-1,y<rows-1?i+cols:-1]){if(j<0||prev[j]===EMPTY)continue;const q=CL[prev[j]];a+=q[0];b2+=q[1];c2+=q[2];m++}if(!m)continue;a/=m;b2/=m;c2/=m;
+   const t0=L[i*3],t1=L[i*3+1],t2=L[i*3+2];let best=prev[i],bd=1e18;for(let k=0;k<CL.length;k++){const q=CL[k],e=((1-w)*q[0]+w*a-t0)**2+((1-w)*q[1]+w*b2-t1)**2+((1-w)*q[2]+w*c2-t2)**2;if(e<bd){bd=e;best=k}}if(best!==cells[i]){cells[i]=best;ch++}}if(!ch)break}}
  onp(.9);
  return{cols,rows,w:opt.w,h:opt.h,layout:opt.layout,pitch,gap,slots,multi,sz,pal:opt.pal,bg:opt.bg,cells,
   colors:chosen.map((c,i)=>({code:c.code,r:c.r,g:c.g,b:c.b,sym:SYM[i%SYM.length],mk:i,price:c.price>0?+c.price:null})),src:sc.toDataURL('image/png'),
-  gen:{k:opt.k,br:+opt.br||0,ct:+opt.ct||0,st:+opt.st||0,bw:!!opt.bw,cut:+opt.cut||0,skip:+opt.skip||0,inv:!!opt.inv},
+  gen:{k:opt.k,br:+opt.br||0,ct:+opt.ct||0,st:+opt.st||0,bw:!!opt.bw,cut:+opt.cut||0,skip:+opt.skip||0,inv:!!opt.inv,bal:+opt.bal||0,refl:!!opt.refl},
   price:P?P.price:0.05,spare:P?P.spare:10,bag:P?P.bag:1000,extra:P?P.extra:0};
 }
 
 // ===== код схемы: одинаковый код = одинаковая выкладка (печатается на всех файлах) =====
 function schemeCode(p=P){let h=2166136261>>>0,g=5381;const m=v=>{v&=255;h=Math.imul(h^v,16777619)>>>0;g=(Math.imul(g,33)+v)>>>0};
- [p.cols,p.cols>>8,p.rows,p.rows>>8].forEach(m);for(const ch of String(p.layout))m(ch.charCodeAt(0));for(const sl of p.slots)for(const ch of slotKey(sl))m(ch.charCodeAt(0));
+ [p.cols,p.cols>>8,p.rows,p.rows>>8].forEach(m);if(p.par)m(77);for(const ch of String(p.layout))m(ch.charCodeAt(0));for(const sl of p.slots)for(const ch of slotKey(sl))m(ch.charCodeAt(0));
  for(let i=0;i<p.cells.length;i++){const v=p.cells[i];m(v);m(v>>8);m(p.sz[i])}for(const c of p.colors)for(const ch of String(c.code)+';')m(ch.charCodeAt(0));
  const A='ABCDEFGHJKLMNPRSTUVWXYZ23456789K',x=(h^(g<<7))>>>0;let o='';for(let k=0;k<6;k++)o+=A[(k<4?x>>>(k*5):g>>>((k-4)*5+3))&31];return o.slice(0,3)+'-'+o.slice(3)}
 // ===== операции со схемой =====
 function recount(){const N=P.slots.length;counts=new Array(P.colors.length).fill(0);cs=P.colors.map(()=>new Array(N).fill(0));for(let i=0;i<P.cells.length;i++){const c=P.cells[i];if(c===EMPTY)continue;counts[c]++;cs[c][Math.min(P.sz[i],N-1)]++}}
 function compact(){recount();const map=new Array(P.colors.length),nc=[];P.colors.forEach((c,i)=>{if(counts[i]>0){map[i]=nc.length;nc.push(c)}});if(nc.length===P.colors.length)return;const hc=hl>=0?P.colors[hl]:null;for(let i=0;i<P.cells.length;i++)if(P.cells[i]!==EMPTY)P.cells[i]=map[P.cells[i]];P.colors=nc;hl=hc?nc.indexOf(hc):-1;recount()}
-function snap(){return{cells:P.cells.slice(),sz:P.sz.slice(),colors:JSON.stringify(P.colors)}}
+function snap(){return{cells:P.cells.slice(),sz:P.sz.slice(),colors:JSON.stringify(P.colors),par:P.par|0,mir:!!P.mir}}
 function pushUndo(){undo.push(snap());if(undo.length>40)undo.shift();redo=[]}
-function restore(s){if(s.cells.length!==P.cells.length){toast('Эту операцию отменить нельзя');return}P.cells=s.cells;P.sz=s.sz;P.colors=JSON.parse(s.colors);hl=-1;changed()}
+function restore(s){if(s.cells.length!==P.cells.length){toast('Эту операцию отменить нельзя');return}P.cells=s.cells;P.sz=s.sz;P.colors=JSON.parse(s.colors);if(s.par!=null){P.par=s.par;P.mir=s.mir}hl=-1;changed()}
 function colorIdx(code){let i=P.colors.findIndex(c=>c.code===code);if(i<0){const d=byCode(code);const us=new Set(P.colors.map(c=>c.sym));P.colors.push({code,r:d.r,g:d.g,b:d.b,sym:SYM.find(s=>!us.has(s))||'?',mk:(()=>{const u=new Set(P.colors.map((c,j)=>mkOf(c,j)));let k=0;while(u.has(k))k++;return k})(),price:null});i=P.colors.length-1}return i}
 function paint(cx,cy){const v=tool==='erase'?EMPTY:colorIdx(brushCode),o=Math.floor((bsize-1)/2);for(let y=cy-o;y<cy-o+bsize;y++)for(let x=cx-o;x<cx-o+bsize;x++)if(x>=0&&y>=0&&x<P.cols&&y<P.rows){const i=y*P.cols+x;P.cells[i]=v;if(bslot>=0&&v!==EMPTY)P.sz[i]=bslot}dirty=true}
 function flood(cx,cy){const s0=cy*P.cols+cx,t=P.cells[s0],v=colorIdx(brushCode);if(t===v&&bslot<0)return;const seen=new Uint8Array(P.cells.length),st=[s0];seen[s0]=1;while(st.length){const i=st.pop();P.cells[i]=v;if(bslot>=0)P.sz[i]=bslot;for(const k of nbrs(i))if(!seen[k]&&P.cells[k]===t){seen[k]=1;st.push(k)}}}
@@ -649,14 +693,25 @@ function shapePath(x,sh,X,Y,r,rot){x.beginPath();if(rot){x.save();x.translate(X,
  case'heart':x.moveTo(X,Y+r*.9);x.bezierCurveTo(X-r*1.35,Y-r*.05,X-r*.6,Y-r*1.1,X,Y-r*.38);x.bezierCurveTo(X+r*.6,Y-r*1.1,X+r*1.35,Y-r*.05,X,Y+r*.9);break;
  case'star':for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;k?x.lineTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr):x.moveTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr)}x.closePath();break;
  default:x.arc(X,Y,r,0,6.2832)}if(rot)x.restore()}
+// «натуральный» страз (вид «Кристаллы»): огранка 16 граней + площадка, свет сверху-слева, блики и искра. Картинка на цвет и размер рисуется один раз
+const GEM=new Map();
+function gemSprite(c,R){const q=Math.max(4,Math.min(160,Math.round(R*2)*(devicePixelRatio>1?2:1))),key=c.r+','+c.g+','+c.b+'|'+q;let cv=GEM.get(key);if(cv)return cv;if(GEM.size>600)GEM.clear();
+ cv=document.createElement('canvas');cv.width=cv.height=q;const g=cv.getContext('2d'),r=q/2,o=r,LA=-2.36,tr=r*.52,N=16;
+ const sh=(k)=>k>=0?mix(c,255,Math.min(.8,k)):mix(c,0,Math.min(.7,-k));
+ g.beginPath();g.arc(o,o,r*.98,0,6.2832);const bg=g.createRadialGradient(o-r*.25,o-r*.3,r*.1,o,o,r);bg.addColorStop(0,mix(c,255,.25));bg.addColorStop(.7,rgb(c));bg.addColorStop(1,mix(c,0,.55));g.fillStyle=bg;g.fill();
+ if(q>=10){for(let k=0;k<N;k++){const a0=k*2*Math.PI/N,a1=(k+1)*2*Math.PI/N,am=(a0+a1)/2,ti=Math.round(k/2)%8,ta=ti*Math.PI/4+Math.PI/8,lit=Math.cos(am-LA);
+   g.beginPath();g.moveTo(o+Math.cos(a0)*r*.97,o+Math.sin(a0)*r*.97);g.lineTo(o+Math.cos(a1)*r*.97,o+Math.sin(a1)*r*.97);g.lineTo(o+Math.cos(ta)*tr,o+Math.sin(ta)*tr);g.closePath();
+   g.fillStyle=sh(k&1?lit*.45+.05:lit*.25-.25);g.fill()}
+  const tg=g.createLinearGradient(o-tr,o-tr,o+tr,o+tr);tg.addColorStop(0,mix(c,255,.45));tg.addColorStop(.55,rgb(c));tg.addColorStop(1,mix(c,0,.3));g.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4+Math.PI/8,ix=o+Math.cos(a)*tr,iy=o+Math.sin(a)*tr;k?g.lineTo(ix,iy):g.moveTo(ix,iy)}g.closePath();g.fillStyle=tg;g.fill();
+  g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=Math.max(.5,q*.012);g.stroke();
+  const rg=g.createRadialGradient(o,o,r*.8,o,o,r);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,.35)');g.beginPath();g.arc(o,o,r*.98,0,6.2832);g.fillStyle=rg;g.fill()}
+ const star=(sx,sy,s0,al)=>{g.fillStyle=`rgba(255,255,255,${al})`;g.beginPath();g.moveTo(sx,sy-s0);g.lineTo(sx+s0*.18,sy-s0*.18);g.lineTo(sx+s0,sy);g.lineTo(sx+s0*.18,sy+s0*.18);g.lineTo(sx,sy+s0);g.lineTo(sx-s0*.18,sy+s0*.18);g.lineTo(sx-s0,sy);g.lineTo(sx-s0*.18,sy-s0*.18);g.closePath();g.fill()};
+ star(o-r*.34,o-r*.38,r*.3,.95);if(q>=14){star(o+r*.4,o+r*.32,r*.13,.6);g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(o-r*.12,o-r*.5,r*.22,r*.07,-.5,0,6.2832);g.fill()}
+ GEM.set(key,cv);return cv}
 function drawStone(x,sl,c,X,Y,R,md,rot){const sh=slotShape(sl);
  if(rot){x.save();x.translate(X,Y);x.rotate(rot);X=0;Y=0}
  shapePath(x,sh,X,Y,R);
- if(md==='crystal'&&R>=3){const g=x.createRadialGradient(X-R*.3,Y-R*.35,R*.1,X,Y,R);g.addColorStop(0,mix(c,255,.7));g.addColorStop(.45,rgb(c));g.addColorStop(1,mix(c,0,.5));x.fillStyle=g;x.fill();
-  if(R>=6){x.save();x.clip();x.strokeStyle='rgba(255,255,255,.38)';x.lineWidth=Math.max(.6,R*.06);x.beginPath();const ir=R*.5;
-   for(let k=0;k<8;k++){const a=k*Math.PI/4+Math.PI/8,ix=X+Math.cos(a)*ir,iy=Y+Math.sin(a)*ir;k?x.lineTo(ix,iy):x.moveTo(ix,iy)}x.closePath();
-   for(let k=0;k<8;k++){const a=k*Math.PI/4+Math.PI/8;x.moveTo(X+Math.cos(a)*ir,Y+Math.sin(a)*ir);x.lineTo(X+Math.cos(a)*R*1.3,Y+Math.sin(a)*R*1.3)}x.stroke();x.restore()}
-  if(R>=4){const sx=X-R*.32,sy=Y-R*.36,q=R*.24;x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.moveTo(sx,sy-q);x.lineTo(sx+q*.22,sy-q*.22);x.lineTo(sx+q,sy);x.lineTo(sx+q*.22,sy+q*.22);x.lineTo(sx,sy+q);x.lineTo(sx-q*.22,sy+q*.22);x.lineTo(sx-q,sy);x.lineTo(sx-q*.22,sy-q*.22);x.closePath();x.fill()}}
+ if(md==='crystal'&&R>=2.5){const sp=gemSprite(c,R);if(sh==='circle')x.drawImage(sp,X-R,Y-R,2*R,2*R);else{x.save();x.clip();x.drawImage(sp,X-R*1.05,Y-R*1.05,2.1*R,2.1*R);x.restore()}}
  else{x.fillStyle=rgb(c);x.fill();if(R>=5){x.fillStyle='rgba(255,255,255,.3)';x.beginPath();x.ellipse(X-R*.3,Y-R*.35,R*.28,R*.17,-.6,0,6.2832);x.fill()}}
  if(sl.kind==='sew'&&R>=4){x.strokeStyle='rgba(205,205,210,.95)';x.lineWidth=Math.max(.8,R*.1);shapePath(x,sh,X,Y,R*.96);x.stroke();x.fillStyle='rgba(0,0,0,.55)';const hr=Math.max(.8,R*.1);for(const dx of[-.5,.5]){x.beginPath();x.arc(X+dx*R,Y,hr,0,6.2832);x.fill()}}
  if(rot)x.restore()}
@@ -748,7 +803,7 @@ function colTxt(){const n=P.colors.length,m=P.slots.length>1?items().length:0;re
 function wrapTxt(x,t,maxW){const w=t.split(' '),out=[];let cur='';for(const s of w){const tt=cur?cur+' '+s:s;if(cur&&x.measureText(tt).width>maxW){out.push(cur);cur=s}else cur=tt}if(cur)out.push(cur);return out}
 function syncInputs(){$('iPrice').value=cnum(P.price);$('iSpare').value=cnum(P.spare);$('iBag').value=cnum(P.bag);$('iExtra').value=cnum(P.extra)}
 function renderPanels(){
- if(!P)return;const ord=P.colors.map((c,i)=>i).sort((a,b)=>counts[b]-counts[a]);
+ if(!P)return;try{sellRender()}catch(e){}const ord=P.colors.map((c,i)=>i).sort((a,b)=>counts[b]-counts[a]);
  $('legend').innerHTML=ord.map(i=>{const c=P.colors[i],bz=bySz(i);return`<button class="row${i===hl?' hl':''}" data-i="${i}">${swHTML(c,P.colors.indexOf(c))}<span><b>${esc(lbl(c))}</b><small>${fmt(counts[i])} шт · с запасом ${fmt(needOf(i))}${bz?' · '+esc(bz):''}${c.price!=null?' · своя цена':''}</small></span><span class="n">${rub(costOf(i))}</span></button>`}).join('');
  let tot=0,totN=0,cost=0,bags=0;P.colors.forEach((c,i)=>{tot+=counts[i];totN+=needOf(i);cost+=costOf(i);if(P.bag>0)cs[i].forEach(n=>{if(n)bags+=Math.ceil(need(n)/P.bag)})});
  const all=cost+(+P.extra||0),[wc,hc]=cmWH();
@@ -958,7 +1013,7 @@ function load(){try{let raw=null;const cur=ls.get('strazo.cur');if(cur)raw=ls.ge
 function blobB64(b){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(b)})}
 function androidDl(){return{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:'text/csv'});const mime=filename.endsWith('.png')?'image/png':filename.endsWith('.csv')?'text/csv':(b.type||'application/octet-stream');
  const r=AndroidBridge.save(filename,mime,await blobB64(b));if(r!=='ok')throw new Error(r);
- const out=$('expOut');if(out){out.innerHTML='<p class="note">Сохранено в «Загрузки/Strazia»: '+filename.replace(/[<>&]/g,'')+'</p><button class="btn" id="bShareLast" style="width:100%">'+(window.StraziaDesktop?'Показать в папке':'Поделиться файлом')+'</button>';$('bShareLast').onclick=()=>AndroidBridge.shareLast()}}}}
+ const out=$('expOut');if(out){out.innerHTML='<p class="note">Сохранено в «Загрузки/Strazia»: '+filename.replace(/[<>&]/g,'')+'</p><div class="acts" style="margin-top:0"><button class="btn" id="bOpenLast">Открыть</button><button class="btn sec" id="bShareLast">'+(window.StraziaDesktop?'Показать в папке':'Поделиться')+'</button></div>';$('bShareLast').onclick=()=>AndroidBridge.shareLast();$('bOpenLast').onclick=()=>{try{AndroidBridge.openLast?AndroidBridge.openLast():AndroidBridge.shareLast()}catch(e){AndroidBridge.shareLast()}}}}}}
 window.androidOpenImage=function(u){const im=new Image();im.onload=()=>{setPhoto(im);open('shNew')};im.onerror=()=>toast('Не удалось открыть это фото');im.src=u};
 window.androidBack=function(){const o=[...document.querySelectorAll('.sheet.on')];if(o.length){o[o.length-1].classList.remove('on');return true}return false};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&window.androidBack())e.preventDefault()});
@@ -1034,11 +1089,42 @@ $('bExp').onclick=()=>{$('expOut').innerHTML='';$('expCode').innerHTML=P?`Код
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const k=b.dataset.x,out=$('expOut');if(k==='pdf'||k==='pdfc'){exportPDF(k==='pdfc');return}if(k==='pdfu'||k==='pdfm'){exportPDF(2,k==='pdfm');return}
  if(k==='copy'){if(window.AndroidBridge){AndroidBridge.copy(listText());toast('Список скопирован');return}try{await navigator.clipboard.writeText(listText());toast('Список скопирован')}catch(e){out.innerHTML='<pre style="white-space:pre-wrap;font-size:13px"></pre>';out.firstChild.textContent=listText()}return}
  const d=await getDl(),name=`shema-${P.cols}x${P.rows}-${schemeCode()}`;
+ if(k==='proj'){saveNow();const bl=projFile(),fn=projName()+'.strazia';if(d){try{await d.save({filename:fn,data:bl});toast('Файл проекта сохранён');return}catch(e){if(e.code==='declined')return}}const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();return}
+ if(k==='mail'){mailAll(out);return}
  if(k==='csv'){const data='﻿'+csv();if(d){try{await d.save({filename:name+'.csv',data});toast('Файл сохранён')}catch(e){if(e.code!=='declined')out.innerHTML='<pre style="white-space:pre-wrap;font-size:12px"></pre>',out.firstChild.textContent=csv()}}else{out.innerHTML='<pre style="white-space:pre-wrap;font-size:12px"></pre>';out.firstChild.textContent=csv()}return}
  if(k==='xlsx'){const bl=xlsx(),fn=name+'.xlsx';if(d){try{await d.save({filename:fn,data:bl});toast('Файл Excel сохранён');return}catch(e){if(e.code==='declined')return}}const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return}
  const c=exportCanvas(k==='scheme'?'scheme':'preview');
  c.toBlob(async bl=>{if(d){try{await d.save({filename:`${name}-${k==='scheme'?'shema':'prevyu'}.png`,data:bl});toast('Файл сохранён');return}catch(e){if(e.code==='declined')return}}
   const u=URL.createObjectURL(bl);out.innerHTML=`<p class="note">Нажмите и удерживайте картинку, чтобы сохранить её.</p><img id="expImg" alt="Схема" src="${u}">`},'image/png')});
+
+// ===== калькулятор цен продавцов (цены меняются — храним историю) =====
+let SELL=[];try{SELL=JSON.parse(ls.get('strazo.sell'))||[]}catch(e){SELL=[]}
+const sellSave=()=>ls.set('strazo.sell',JSON.stringify(SELL)),dt=t=>new Date(t).toLocaleDateString('ru-RU');let seI=-1;
+function sellCalc(o){let packs=0,st=0;for(let ci=0;ci<P.colors.length;ci++)for(const n of cs[ci]||[])if(n){const nd=need(n);st+=nd;packs+=Math.ceil(nd/Math.max(1,+o.bag||1))}return{packs,st,sum:packs*(+o.pack||0)+(+o.ship||0)}}
+function sellRender(){const el=$('sellList');if(!el||!P)return;if(!SELL.length){el.innerHTML='<p class="note">Продавцов пока нет.</p>';return}
+ const r=SELL.map((o,i)=>({o,i,...sellCalc(o)})).sort((a,b)=>a.sum-b.sum),best=r[0].sum;
+ el.innerHTML=r.map(({o,i,packs,sum})=>`<div class="fixr" data-se="${i}" style="cursor:pointer"><span><b>${esc(o.name||'Продавец')}</b>${sum===best&&r.length>1?' <em>дешевле всех</em>':''}<small>${fmt(+o.pack||0)} ₽ за ${fmt(+o.bag||0)} шт (${((+o.pack||0)/Math.max(1,+o.bag||1)).toFixed(3).replace('.',',')} ₽/шт)${+o.ship?' + доставка '+fmt(+o.ship)+' ₽':''} · цена от ${dt(o.t||Date.now())}${o.note?' · '+esc(o.note):''}</small><small>На эту схему: ${fmt(packs)} пакетиков = <b>${fmt(Math.round(sum))} ₽</b></small></span><button class="chip" data-seu="${i}">Взять цену</button></div>`).join('')}
+function openSell(i){seI=i;const o=i>=0?SELL[i]:{name:'',pack:'',bag:+(P&&P.bag)||1000,ship:0,note:''};$('seTtl').textContent=i>=0?'Продавец':'Новый продавец';$('seName').value=o.name||'';$('sePack').value=o.pack??'';$('seBag').value=o.bag??'';$('seShip').value=o.ship||'';$('seNote').value=o.note||'';
+ $('seHist').innerHTML=i>=0&&o.h&&o.h.length?'Раньше: '+o.h.slice(-5).reverse().map(x=>`${fmt(x.pack)} ₽ (${dt(x.t)})`).join(', '):'';$('seDel').style.display=i>=0?'':'none';open('shSell')}
+$('bAddSell').onclick=()=>openSell(-1);
+$('sellList').onclick=e=>{const u=e.target.closest('[data-seu]');if(u){const o=SELL[+u.dataset.seu];P.price=Math.round((+o.pack||0)/Math.max(1,+o.bag||1)*1e4)/1e4;P.bag=+o.bag||P.bag;syncInputs();changed();toast('Цены «'+(o.name||'продавца')+'» подставлены в расчёт');return}const r=e.target.closest('[data-se]');if(r)openSell(+r.dataset.se)};
+$('seOk').onclick=()=>{const pack=nv($('sePack').value),bag=Math.round(nv($('seBag').value));if(!(pack>=0)||!(bag>0))return toast('Впишите цену пакетика и сколько в нём страз');
+ const o=seI>=0?SELL[seI]:{h:[]};if(seI>=0&&+o.pack!==pack){o.h=o.h||[];o.h.push({pack:+o.pack,t:o.t||Date.now()});o.t=Date.now()}if(seI<0)o.t=Date.now();Object.assign(o,{name:$('seName').value.trim(),pack,bag,ship:nv($('seShip').value)||0,note:$('seNote').value.trim()});if(seI<0)SELL.push(o);sellSave();close('shSell');sellRender()};
+$('seDel').onclick=()=>{if(seI<0)return;SELL.splice(seI,1);sellSave();close('shSell');sellRender()};
+
+// ===== файл проекта и «на почту» =====
+function projName(){return((P.name||'shema').replace(/[^\p{L}\p{N} _-]+/gu,' ').trim().replace(/\s+/g,'-').slice(0,40)||'shema')+'-'+schemeCode()}
+function projFile(){return new Blob([JSON.stringify({app:'Strazia',v:2,kind:'project',name:P.name||'',project:projJSON()})],{type:'application/octet-stream'})}
+const u8=async b=>new Uint8Array(await b.arrayBuffer());
+async function mailAll(out){out.innerHTML='<p class="note">Готовлю JPG, PDF и архив…</p>';
+ try{saveNow();const nm=projName(),cv0=exportCanvas('preview'),kk=Math.min(1,2400/Math.max(cv0.width,cv0.height)),cv=document.createElement('canvas');cv.width=Math.round(cv0.width*kk);cv.height=Math.round(cv0.height*kk);{const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv0,0,0,cv.width,cv.height)}const jpg=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88)),sc=exportCanvas('scheme'),png=await new Promise(r=>sc.toBlob(r,'image/png')),{blob:pdf}=await makePDF(0),{blob:pdfu}=await makePDF(2);
+  const zip=new Blob([await (zipStore([[nm+'-shema.pdf',await u8(pdf)],[nm+'-podlozhka.pdf',await u8(pdfu)],[nm+'-prevyu.jpg',await u8(jpg)],[nm+'-shema.png',await u8(png)],[nm+'-spisok.xlsx',await u8(xlsx())],[nm+'.strazia',await u8(projFile())]])).arrayBuffer()],{type:'application/zip'});
+  const files=[[nm+'-prevyu.jpg',jpg],[nm+'-shema.pdf',pdf],[nm+'.zip',zip]];
+  if(window.AndroidBridge){for(const[f,b]of files){const mime=f.endsWith('.jpg')?'image/jpeg':f.endsWith('.pdf')?'application/pdf':'application/zip';const r=AndroidBridge.save(f,mime,await blobB64(b));if(r!=='ok')throw new Error(r)}
+   out.innerHTML=`<p class="note">Сохранено в «Загрузки/Strazia»: превью JPG, схема PDF и архив ZIP (в нём ещё подложка, PNG, Excel и файл проекта).${window.StraziaDesktop?' Открылась папка и письмо — перетащите три файла в письмо мышкой.':''}</p>`;
+   try{AndroidBridge.shareRecent?AndroidBridge.shareRecent(3,'Схема из страз '+(P.name||'')+' · '+schemeCode()):AndroidBridge.shareLast()}catch(e){}return}
+  for(const[f,b]of files){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove()}out.innerHTML='<p class="note">Файлы скачаны — прикрепите их к письму.</p>'}
+ catch(e){out.innerHTML='<p class="note">Не получилось: '+esc(e.message)+'</p>'}}
 
 // ===== стартовый экран: три понятных пути =====
 let wearFlow=false;
@@ -1071,7 +1157,7 @@ $('gmItems').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;TRY.g
 $('gmBg').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;S.bg=b.dataset.bg;$('gmBg').innerHTML=bgChips(S.bg,'gm')};
 $('gmGo').onclick=()=>{const a=GARM[TRY.g].area,bg=S.bg;S={...S,...PRESET.wear,bg,w:a[2],h:a[3]};TRY.x=null;TRY.tw=null;$('adv').open=false;close('shGarment');newUI();open('shNew');toast('Выберите фото или рисунок')};
 let fixAfter=false;
-window.afterGen=()=>{if(fixAfter){fixAfter=false;openFix();return}afterFix()};
+window.afterGen=()=>{if(fixAfter){fixAfter=false;openTune();return}afterFix()};
 function afterFix(){if(wearFlow){wearFlow=false;TRY.x=null;TRY.tw=null;openTry()}}
 // ===== проверка цветов после создания: убрать (например цвет ткани) или заменить =====
 function openFix(){renderFix();open('shFix')}
@@ -1083,6 +1169,36 @@ $('fixList').onclick=e=>{const d=e.target.closest('[data-fd]'),r=e.target.closes
  if(r){const i=+r.dataset.fr;openPick('Заменить '+lbl(P.colors[i])+' на…',P.colors[i],code=>{pushUndo();replaceColor(i,code);changed();renderFix();open('shFix')})}};
 $('fixUndo').onclick=()=>{if(!undo.length)return;redo.push(snap());restore(undo.pop());renderFix()};
 $('fixOk').onclick=()=>{close('shFix');afterFix()};
+
+// ===== «Настройте картинку» (после мастера, до «Проверьте цвета»): яркость, контраст, насыщенность, мелкие↔крупные, размеры, рефлекс, зеркало =====
+const TU=[['tuBr','tuBrO','br'],['tuCt','tuCtO','ct'],['tuSt','tuStO','st'],['tuBal','tuBalO','bal']];
+let tuT=0,tuBusy=false,tuAgain=false;
+function tuPreview(){const cv=$('tuCv'),[ew,eh]=ext(),mw=Math.min(520,(cv.parentElement.clientWidth||340)),mh=Math.min(300,innerHeight*.34),k=Math.max(.5,Math.min(mw/ew,mh/eh));cv.width=Math.ceil(ew*k);cv.height=Math.ceil(eh*k);const x=cv.getContext('2d');x.fillStyle=P.bg||'#222';x.fillRect(0,0,cv.width,cv.height);drawScene(x,k,0,0,cv.width,cv.height,'crystal',true,true);
+ $('tuInfo').textContent=`${fmt(totalStones())} страз · ${P.colors.length} цветов${P.mir?' · отзеркалено':''}`}
+function tuUI(){for(const[i,o,k]of TU){$(i).value=+S[k]||0;$(o).textContent=+S[k]||0}const m=!!S.multi;$('tuMulti').style.display=m?'':'none';$('tuReflL').style.display=S.bw?'none':'';$('tuRefl').checked=!!S.refl;
+ if(m)$('tuSz').innerHTML=S.mslots.map((sl,i)=>`<button class="chip on" data-tsz="${i}" title="Убрать">${esc(sizeTxt(sl.mm))} ×</button>`).join('');tuPreview()}
+function openTune(){if(!P||!photo)return openFix();S.mir=!!P.mir;tuUI();open('shTune')}
+async function tuRegen(){if(!photo||!P)return;if(tuBusy){tuAgain=true;return}tuBusy=true;$('tuInfo').textContent='Пересчитываю…';
+ try{const keep={id:P.id,name:P.name,photo:P.photo,price:P.price,spare:P.spare,bag:P.bag,extra:P.extra},np=await generate(photo,S,()=>{});P=norm(np);Object.assign(P,keep);if(S.mir)mirrorP();undo=[];redo=[];await loadSrc();if(P.layout==='grid'&&!P.multi)cleanup();hl=-1;changed();fit();tuPreview()}
+ catch(e){toast('Ошибка: '+e.message)}finally{tuBusy=false;if(tuAgain){tuAgain=false;tuRegen()}}}
+const tuLater=()=>{clearTimeout(tuT);tuT=setTimeout(tuRegen,250)};
+for(const[i,o,k]of TU){$(i).oninput=e=>{S[k]=+e.target.value;$(o).textContent=S[k]};$(i).onchange=tuLater}
+$('tuRefl').onchange=e=>{S.refl=e.target.checked;tuLater()};
+$('tuSz').onclick=e=>{const b=e.target.closest('[data-tsz]');if(!b)return;if(S.mslots.length<=2)return toast('Нужно хотя бы 2 размера');S.mslots.splice(+b.dataset.tsz,1);autoFrom();tuUI();tuLater()};
+$('tuSzAdd').onclick=()=>{const v=nv($('tuSzIn').value);if(!(v>=1&&v<=20))return toast('Впишите размер от 1 до 20 мм');if(S.mslots.some(x=>Math.abs(x.mm-v)<.05))return toast('Такой размер уже есть');const k0=S.mslots[0]||{kind:'rd'};S.mslots.push({...k0,mm:v});autoFrom();$('tuSzIn').value='';tuUI();tuLater()};
+$('tuMir').onclick=()=>{S.mir=!S.mir;mirrorP();changed();tuPreview()};
+$('tuReset').onclick=()=>{S.br=S.ct=S.st=S.bal=0;S.refl=false;tuUI();tuLater()};
+$('tuOk').onclick=()=>{close('shTune');openFix()};
+$('bMir').onclick=()=>{if(!P)return;pushUndo();mirrorP();changed();toast(P.mir?'Выкладка отзеркалена':'Выкладка вернулась как было')};
+
+// ===== уменьшить расход: похожие цвета → один (тот, которого больше) =====
+function redPlan(t){recount();const L=P.colors.map(c=>lab(c.r,c.g,c.b)),ord=P.colors.map((c,i)=>i).sort((a,b)=>counts[b]-counts[a]),into=new Array(P.colors.length).fill(-1),keep=[];
+ for(const i of ord){if(!counts[i])continue;let best=-1,bd=t*t;for(const j of keep){const dd=d2(L[i],L[j]);if(dd<bd){bd=dd;best=j}}if(best>=0)into[i]=best;else keep.push(i)}return into}
+function redUI(){const t=+$('redT').value,into=redPlan(t);$('redO').textContent=t;const pr=[];into.forEach((j,i)=>{if(j>=0)pr.push(`${esc(lbl(P.colors[i]))} (${fmt(counts[i])}) → <b>${esc(lbl(P.colors[j]))}</b>`)});
+ $('redList').innerHTML=pr.length?`Будет цветов: <b>${P.colors.length-pr.length}</b> вместо ${P.colors.length}<br>`+pr.join('<br>'):'Похожих цветов нет — сдвиньте ползунок вправо.';$('redGo').disabled=!pr.length}
+$('redT').oninput=redUI;$('redBox').ontoggle=()=>{if($('redBox').open)redUI()};
+$('redGo').onclick=()=>{const into=redPlan(+$('redT').value);if(!into.some(j=>j>=0))return;pushUndo();for(let k=0;k<P.cells.length;k++){const v=P.cells[k];if(v!==EMPTY&&into[v]>=0)P.cells[k]=into[v]}const n=into.filter(j=>j>=0).length;changed();renderFix();redUI();toast(`Объединено: на ${n} цвет(а) меньше`)};
+$('bRed').onclick=()=>{if(!P)return;renderFix();$('redBox').open=true;redUI();open('shFix')};
 
 // ===== примерка =====
 let tryImg=null,tryVer=-1,tryG=null;
@@ -1231,7 +1347,7 @@ renderPals();
 
 // ===== о приложении и авторские права =====
 const APPV=(()=>{try{return window.AndroidBridge?AndroidBridge.version():''}catch(e){return''}})()||'0.4.0';
-$('abVer').textContent='Версия '+APPV;
+$('abVer').innerHTML='Версия '+esc(APPV)+' · <a href="#" id="abUpd">проверить обновления</a>';$('abUpd').onclick=e=>{e.preventDefault();checkUpd(true)};
 const openAbout=()=>open('shAbout');
 $('ttl').addEventListener('click',openAbout);$('bAbout').onclick=openAbout;
 
@@ -1350,11 +1466,17 @@ let CAL=+(ls.get('strazo.cal')||1);
 const pxPerMm=()=>{let dpi=0;try{dpi=window.AndroidBridge&&AndroidBridge.dpi?+AndroidBridge.dpi():0}catch(e){}const css=dpi>0?dpi/(window.devicePixelRatio||1):96;return css/25.4*CAL};
 function zoom11(){if(!P)return;const W=stage.clientWidth,H=stage.clientHeight,cxw=(W/2-V.x)/V.s,cyw=(H/2-V.y)/V.s;V.s=P.pitch*pxPerMm();V.x=W/2-cxw*V.s;V.y=H/2-cyw*V.s;req();toast('Натуральный размер 1:1. Проверка — во вкладке «Вид»')}
 let cardOn=ls.get('strazo.card')==='1',cardPos=null;
-function cardUI(){const o=$('cardOv'),b=$('zCard');o.hidden=!cardOn;b.setAttribute('aria-pressed',cardOn);if(!cardOn)return;o.style.width=85.6*pxPerMm()+'px';o.style.height=53.98*pxPerMm()+'px';if(cardPos){o.style.left=cardPos[0]+'px';o.style.top=cardPos[1]+'px'}else{o.style.left='50%';o.style.top='50%'}}
+let rulPos=null;
+function rulUI(){const o=$('rulOv');o.hidden=!cardOn;if(!cardOn)return;const k=pxPerMm(),L=100*k,T=9,ln=[];for(let i=0;i<=100;i++){const t=i%10?(i%5?T*.35:T*.6):T;ln.push(`M${(i*k).toFixed(2)} 0V${t}`,`M0 ${(i*k).toFixed(2)}H${t}`)}
+ o.innerHTML=`<svg width="${L+2}" height="${L+2}" viewBox="-1 -1 ${L+2} ${L+2}"><path d="M-1 -1H${L+1}V${T+3}H${T+3}V${L+1}H-1Z" fill="#fff" opacity=".92"/><path d="${ln.join('')}" stroke="#ff1f7a" stroke-width="1"/><text x="${L/2}" y="${T+14}" font-size="12" font-weight="700" fill="#ff1f7a" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">10 см</text><text x="${T+5}" y="${L/2}" font-size="12" font-weight="700" fill="#ff1f7a" stroke="#fff" stroke-width="3" paint-order="stroke">10 см</text></svg>`;
+ if(rulPos){o.style.left=rulPos[0]+'px';o.style.top=rulPos[1]+'px'}}
+function cardUI(){rulUI();const o=$('cardOv'),b=$('zCard');o.hidden=!cardOn;b.setAttribute('aria-pressed',cardOn);if(!cardOn)return;o.style.width=85.6*pxPerMm()+'px';o.style.height=53.98*pxPerMm()+'px';if(cardPos){o.style.left=cardPos[0]+'px';o.style.top=cardPos[1]+'px'}else{o.style.left='50%';o.style.top='50%'}}
 $('zCard').onclick=()=>{cardOn=!cardOn;ls.set('strazo.card',cardOn?'1':'0');cardPos=null;cardUI();if(cardOn&&P){const W=stage.clientWidth,H=stage.clientHeight,cxw=(W/2-V.x)/V.s,cyw=(H/2-V.y)/V.s;V.s=P.pitch*pxPerMm();V.x=W/2-cxw*V.s;V.y=H/2-cyw*V.s;req();toast('Схема в натуральную величину. Приложите банковскую карту к рамке: совпала — значит 1:1. Не совпала — подстройте во «Вид» → «Проверить 1:1»')}};
 $('cardOv').addEventListener('pointerdown',e=>{const o=e.currentTarget,r=o.getBoundingClientRect(),sr=stage.getBoundingClientRect(),ox=e.clientX-(r.left+r.width/2),oy=e.clientY-(r.top+r.height/2);o.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();
  const mv=ev=>{cardPos=[Math.max(0,Math.min(sr.width,ev.clientX-sr.left-ox)),Math.max(0,Math.min(sr.height,ev.clientY-sr.top-oy))];cardUI()},up=()=>{o.removeEventListener('pointermove',mv);o.removeEventListener('pointerup',up)};
  o.addEventListener('pointermove',mv);o.addEventListener('pointerup',up)});
+$('rulOv').addEventListener('pointerdown',e=>{const o=e.currentTarget,r=o.getBoundingClientRect(),sr=stage.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;o.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();
+ const mv=ev=>{rulPos=[ev.clientX-sr.left-ox,ev.clientY-sr.top-oy];rulUI()},up=()=>{o.removeEventListener('pointermove',mv);o.removeEventListener('pointerup',up)};o.addEventListener('pointermove',mv);o.addEventListener('pointerup',up)});
 cardUI();
 function zLay(){const h=stage.clientHeight,z=$('zoomi');if(!h)return;z.classList.toggle('two',h<274);z.classList.toggle('sm',h<168)}
 try{new ResizeObserver(zLay).observe(stage)}catch(e){addEventListener('resize',zLay)}zLay();
@@ -1362,6 +1484,17 @@ function calUI(){cardUI();const w=85.6*pxPerMm();$('calCard').style.width=w+'px'
 $('bCal').onclick=()=>{calUI();open('shCal')};
 $('calMinus').onclick=()=>{CAL=Math.max(.7,CAL-.005);ls.set('strazo.cal',CAL);calUI()};$('calPlus').onclick=()=>{CAL=Math.min(1.4,CAL+.005);ls.set('strazo.cal',CAL);calUI()};
 $('calReset').onclick=()=>{CAL=1;ls.set('strazo.cal',1);calUI()};
+$('calCmOk').onclick=()=>{const v=nv($('calCm').value);if(!(v>=7&&v<=14))return toast('Впишите от 7 до 14 см');CAL=Math.max(.7,Math.min(1.4,CAL*10/v));ls.set('strazo.cal',CAL);$('calCm').value='';calUI();if(P&&cardOn){V.s=P.pitch*pxPerMm();req()}toast('Подогнано: теперь «10 см» на экране — ровно 10 см')};
+// ===== проверка новой версии (раз в день, через GitHub) =====
+const REL='https://github.com/coitodragon/Straz/releases/latest';
+function vcmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0}
+async function checkUpd(force){try{const last=+ls.get('strazo.updT')||0;if(!force&&Date.now()-last<6*3600e3){const c=ls.get('strazo.updV');if(c&&vcmp(c,APPV)>0)showUpd(c);return}
+ const r=await fetch('https://api.github.com/repos/coitodragon/Straz/releases/latest',{cache:'no-store'});if(!r.ok)return;const j=await r.json(),m=String(j.name||'').match(/(\d+\.\d+\.\d+)/);ls.set('strazo.updT',Date.now());if(!m)return;ls.set('strazo.updV',m[1]);
+ if(vcmp(m[1],APPV)>0)showUpd(m[1]);else if(force)toast('У вас последняя версия '+APPV)}catch(e){if(force)toast('Не удалось проверить — нет интернета?')}}
+function showUpd(v){if(ls.get('strazo.updHide')===v)return;$('updT').textContent=`Есть новая версия ${v} (у вас ${APPV})`;$('upd').classList.add('on')}
+$('updGo').onclick=()=>{const a=document.createElement('a');a.href=REL;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+$('updX').onclick=()=>{ls.set('strazo.updHide',ls.get('strazo.updV')||'');$('upd').classList.remove('on')};
+if(window.AndroidBridge)setTimeout(()=>checkUpd(false),1500);
 
 // ===== мои схемы: библиотека проектов =====
 const libGet=()=>{try{return JSON.parse(ls.get('strazo.lib'))||[]}catch(e){return[]}};
@@ -1383,7 +1516,8 @@ function openProject(id){try{const raw=ls.get('strazo.p.'+id);if(!raw)return toa
 $('libCopy').onclick=()=>{if(!P)return;saveNow();P.id=newId();P.name=(P.name||'Схема')+' (копия)';save();libTouch();setTimeout(renderLib,1000);toast('Копия сохранена')};
 $('libBackup').onclick=async()=>{saveNow();const l=libGet(),o={app:'Strazia',v:1,lib:l,projects:{},stock:STOCK,pals:UPALS};for(const e of l){const r=ls.get('strazo.p.'+e.id);if(r)o.projects[e.id]=r}
  const bl=new Blob([JSON.stringify(o)],{type:'application/json'}),d=await getDl(),name=`strazia-kopiya-${new Date().toISOString().slice(0,10)}.json`;if(d){try{await d.save({filename:name,data:bl});toast('Копия всех схем сохранена в «Загрузки/Strazia»')}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;a.click()}};
-$('libRestore').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(String(r.result));if(o.app!=='Strazia')throw 0;const l=libGet();let n=0;for(const en of o.lib||[]){if(o.projects[en.id]&&!l.some(x=>x.id===en.id)){ls.set('strazo.p.'+en.id,o.projects[en.id]);l.push(en);n++}}libSet(l);if(o.stock&&!STOCK.length){STOCK=o.stock;saveStock()}if(o.pals&&!UPALS.length){ls.set('strazo.pals',JSON.stringify(o.pals));regPals()}renderLib();toast(`Загружено схем: ${n}`)}catch(err){toast('Это не файл копии Стразии')}};r.readAsText(f);e.target.value=''};
+$('libRestore').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(String(r.result));if(o.app!=='Strazia')throw 0;
+ if(o.kind==='project'){saveNow();const np=parseProject(o.project),l=libGet();if(!np.id||l.some(x=>x.id===np.id))np.id=newId();P=np;undo=[];redo=[];hl=-1;bslot=-1;saveNow();if(P.photo){const im=new Image();im.onload=()=>setPhoto(im);im.src=P.photo}else photo=null;loadSrc().then(()=>{recount();changed();fit();close('shLib');renderLib();toast('Проект открыт: '+(P.name||'схема')+' — можно править')});return}const l=libGet();let n=0;for(const en of o.lib||[]){if(o.projects[en.id]&&!l.some(x=>x.id===en.id)){ls.set('strazo.p.'+en.id,o.projects[en.id]);l.push(en);n++}}libSet(l);if(o.stock&&!STOCK.length){STOCK=o.stock;saveStock()}if(o.pals&&!UPALS.length){ls.set('strazo.pals',JSON.stringify(o.pals));regPals()}renderLib();toast(`Загружено схем: ${n}`)}catch(err){toast('Это не файл копии Стразии')}};r.readAsText(f);e.target.value=''};
 
 // ===== цвета ткани «дьявольской точности» =====
 const FABC=[['Белый','#ffffff'],['Молочный','#f6f0e1'],['Бежевый','#e8d9c0'],['Песочный','#d8bf8f'],['Жёлтый','#f2c230'],['Горчичный','#c9a227'],['Оранжевый','#ef7d1a'],['Коралловый','#f2735b'],['Красный','#c8102e'],['Алый','#e0182d'],['Бордовый','#6d1a2b'],['Вишнёвый','#8e1b3a'],['Розовый','#f2a6c4'],['Пудровый','#e9c6c2'],['Фуксия','#d4237a'],['Сиреневый','#c3a6dc'],['Фиолетовый','#5b2a86'],['Баклажан','#3b1f3a'],['Тёмно-синий','#14213d'],['Синий','#1f3a93'],['Королевский синий','#2a52be'],['Голубой','#8ec5ea'],['Бирюзовый','#1aa6a6'],['Мятный','#a8e6cf'],['Изумрудный','#0b6e4f'],['Зелёный','#1b8a3a'],['Травяной','#5aa02c'],['Оливковый','#6b6b2a'],['Хаки','#8a865d'],['Бутылочный','#123d2b'],['Коричневый','#6b4226'],['Шоколад','#3e2316'],['Серый','#9e9e9e'],['Графит','#2b292c'],['Чёрный','#111111'],['Серебро','#c0c0c8'],['Золото','#c9a646']];

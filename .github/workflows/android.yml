@@ -102,6 +102,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: app/build.gradle.kts
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v5
         with:
           path: out
@@ -112,15 +116,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           N: ${{ github.run_number }}
         run: |
+          V=$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')
           cd out && ls -la
           for f in Strazia.apk Strazia-Setup.exe Strazia-Portable.exe; do [ -f "$f" ] || { echo "::error::Нет файла $f"; exit 1; }; sha256sum "$f" | awk '{print $1}' > "$f.sha256"; done
           cat > notes.md <<NOTES
-          Стразия, сборка $N (коммит ${GITHUB_SHA::7}).
+          Стразия $V, сборка $N (коммит ${GITHUB_SHA::7}).
 
           - Android: Strazia.apk
           - Windows: Strazia-Setup.exe (установщик) или Strazia-Portable.exe (без установки). SmartScreen: «Подробнее» → «Выполнить в любом случае».
           NOTES
           gh release create "build-$N" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Стразия — сборка $N" --notes-file notes.md --latest \
+            --title "Стразия $V — сборка $N" --notes-file notes.md --latest \
             Strazia.apk Strazia.apk.sha256 Strazia-Setup.exe Strazia-Setup.exe.sha256 Strazia-Portable.exe Strazia-Portable.exe.sha256
           echo "::notice title=Ссылки::https://github.com/$GITHUB_REPOSITORY/releases/latest"

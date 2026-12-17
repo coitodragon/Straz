@@ -15,8 +15,8 @@ android {
         applicationId = "ru.strazia.app"
         minSdk = 29          // Android 10+: сохранение в «Загрузки» без разрешений
         targetSdk = 35
-        versionCode = 11
-        versionName = "0.6.3"
+        versionCode = 12
+        versionName = "0.7.0"
     }
 
     signingConfigs {

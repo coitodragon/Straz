@@ -16,6 +16,7 @@ app.setAppUserModelId('ru.strazia.app');
 
 let win = null;
 let lastSaved = '';
+const recent = [];
 
 function saveDir() {
   const d = path.join(app.getPath('downloads'), 'Strazia');
@@ -38,10 +39,19 @@ ipcMain.on('save', (e, name, mime, b64) => {
     const p = uniquePath(saveDir(), safeName(name));
     fs.writeFileSync(p, Buffer.from(String(b64 || ''), 'base64'));
     lastSaved = p;
+    recent.push(p); if (recent.length > 8) recent.shift();
     e.returnValue = 'ok';
   } catch (err) { e.returnValue = 'Не удалось сохранить: ' + err.message; }
 });
 ipcMain.on('showLast', () => { if (lastSaved) shell.showItemInFolder(lastSaved); else shell.openPath(saveDir()); });
+ipcMain.on('openLast', () => { if (lastSaved) shell.openPath(lastSaved).then(err => { if (err) shell.showItemInFolder(lastSaved); }); else shell.openPath(saveDir()); });
+// Письмо с вложениями из Windows открыть нельзя (mailto не умеет файлы): открываем папку с выделенным файлом и пустое письмо — файл перетаскивается в письмо мышкой
+ipcMain.on('mailRecent', (e, n, subject) => {
+  const last = recent.slice(-Math.max(1, Math.min(8, +n || 1)));
+  if (last.length) shell.showItemInFolder(last[last.length - 1]); else shell.openPath(saveDir());
+  const body = 'Файлы во вложении:\n' + last.map(f => path.basename(f)).join('\n') + '\n\n(перетащите их из открытой папки в это письмо)';
+  shell.openExternal('mailto:?subject=' + encodeURIComponent(String(subject || 'Схема')) + '&body=' + encodeURIComponent(body));
+});
 ipcMain.on('copy', (e, t) => clipboard.writeText(String(t || '')));
 ipcMain.on('version', e => { e.returnValue = app.getVersion(); });
 
