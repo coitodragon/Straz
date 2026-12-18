@@ -132,15 +132,24 @@ h3{font-size:13px;margin:4px 0 6px;color:var(--mut);font-weight:700}
    <div class="pv" id="pCost">
     <div class="tot" id="tot"></div>
     <div class="fl">
-     <label>Цена за 1 страз, ₽<input type="text" id="iPrice" step="0.01" min="0" inputmode="decimal"></label>
-     <label>Запас, %<input type="text" id="iSpare" step="1" min="0" inputmode="numeric"></label>
+     <label>Запас на брак, %<input type="text" id="iSpare" step="1" min="0" inputmode="numeric"></label>
+     <label>Валюта<select id="iCur"><option>₽</option><option>฿</option><option>$</option><option>€</option><option>₸</option><option>₴</option><option>Br</option></select></label>
+     <label>Изделие, основа, клей, <span class="cur">₽</span><input type="text" id="iExtra" step="10" min="0" inputmode="decimal"></label>
+     <label>Работа, часов<input type="text" id="iHours" min="0" inputmode="decimal"></label>
+     <label>Ставка за час, <span class="cur">₽</span><input type="text" id="iRate" min="0" inputmode="decimal"></label>
+     <label>Наценка, %<input type="text" id="iMarkup" min="0" inputmode="decimal"></label>
+    </div>
+    <h3 style="margin-top:16px">Что купить</h3><p class="note">Для каждого цвета: сколько нужно с запасом, сколько уже есть на складе и у какого продавца дешевле докупить — пакетиками целиком, с доставкой. Себестоимость считается только по стразам, которые уйдут в работу; остаток пакета остаётся на складе.</p>
+    <div id="buyList"></div>
+    <h3 style="margin-top:16px">Продавцы</h3><p class="note">У продавца впишите позиции: цвет, размер, сколько страз в пакетике и цену. Доставка — одна на заказ. Цены меняются — видно, когда цена обновлена и какая была раньше.</p>
+    <div id="sellList"></div><button class="btn sec" id="bAddSell" style="width:100%">+ Продавец</button>
+    <h3 style="margin-top:16px">Если цвета нет у продавцов</h3>
+    <div class="fl">
+     <label>Цена за 1 страз, <span class="cur">₽</span><input type="text" id="iPrice" step="0.01" min="0" inputmode="decimal"></label>
      <label>Стразов в пакетике<input type="text" id="iBag" step="50" min="0" inputmode="numeric"></label>
-     <label>Холст и прочее, ₽<input type="text" id="iExtra" step="10" min="0" inputmode="decimal"></label>
     </div>
     <p class="note">Свою цену для отдельного цвета задайте во вкладке «Цвета»: нажмите на цвет.</p>
     <div id="costList"></div>
-    <h3 style="margin-top:16px">Калькулятор: где дешевле</h3><p class="note">Впишите цены своих продавцов — цены меняются, поэтому у каждого видно, когда цена обновлена и какая была раньше. Расчёт — сколько стоят стразы этой схемы у каждого (пакетики целиком + доставка).</p>
-    <div id="sellList"></div><button class="btn sec" id="bAddSell" style="width:100%">+ Продавец</button>
    </div>
    <div class="pv" id="pStock"><div class="tot" id="stTot"></div><div class="acts"><button class="btn sec" id="bAddStock">+ Пакет на склад</button><button class="btn gh" id="bUseStock">Списать на эту схему</button></div><div id="stNeed"></div><div id="stList"></div><div id="palList"></div></div>
    <div class="pv" id="pView">
@@ -194,6 +203,7 @@ select{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radi
 .bgs{width:38px;height:38px;border-radius:50%;border:2px solid var(--line)}.bgs.on{outline:3px solid var(--acc);outline-offset:2px}
 input[type=color]{width:44px;height:40px;border:0;background:none;padding:0}
 .wstep{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px}.wstep b{font-size:18px;text-align:center;flex:1}.wstep .btn{width:56px;flex:none;font-size:22px;margin:0}
+.pos{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.pos select:first-child{grid-column:1/-1}.posh{padding:4px 0 0;border:0;font-size:11px;color:var(--mut);font-weight:600}.pos select,.pos input{margin-top:0;font-size:15px;padding:8px}
 .fixr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.fixr .sw{flex:none}.fixr span{flex:1;min-width:0}.fixr small{display:block;color:var(--mut);font-size:12px}.fixr em{font-style:normal;color:var(--acc);font-weight:700}.fixr .chip{flex:none}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:2px 0 12px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
 #vq{position:absolute;left:10px;top:10px;display:flex;background:var(--card);border-radius:12px;box-shadow:0 1px 4px #0003;overflow:hidden}
@@ -278,7 +288,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
   <button class="btn gh" id="cHl">Подсветить на схеме</button>
   <button class="btn gh" id="cDel">Убрать со схемы</button>
  </div>
- <div class="fl" style="margin-top:12px"><label>Своя цена за 1 страз, ₽<input type="text" id="cPrice" step="0.01" min="0" placeholder="общая" inputmode="decimal"></label></div>
+ <div class="fl" style="margin-top:12px"><label>Своя цена за 1 страз, <span class="cur">₽</span><input type="text" id="cPrice" step="0.01" min="0" placeholder="общая" inputmode="decimal"></label></div>
 </div></div>
 
 <div class="sheet" id="shStart"><div class="sh">
@@ -391,9 +401,10 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
 
 <div class="sheet" id="shSell"><div class="sh">
  <div class="shh"><h2 id="seTtl">Продавец</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
- <div class="fl"><label style="grid-column:1/-1">Название (магазин, Ozon, WB, Авито…)<input type="text" id="seName"></label>
-  <label>Цена пакетика, ₽<input type="text" id="sePack" inputmode="decimal"></label><label>Страз в пакетике<input type="text" id="seBag" inputmode="numeric"></label>
-  <label>Доставка за заказ, ₽<input type="text" id="seShip" inputmode="decimal"></label><label>Заметка<input type="text" id="seNote" placeholder="размер, качество…"></label></div>
+ <div class="fl"><label style="grid-column:1/-1">Название (магазин, Lazada, Shopee, Ozon…)<input type="text" id="seName"></label>
+  <label>Доставка за заказ, <span class="cur">₽</span><input type="text" id="seShip" inputmode="decimal"></label><label>Заметка<input type="text" id="seNote" placeholder="ссылка, качество…"></label></div>
+ <h3>Позиции: цвет и размер</h3><p class="note">Например: Jet Black · SS20 · 14 400 шт · 1 077. «Любой цвет» — одна цена на все цвета этого размера.</p>
+ <div id="sePos"></div><button class="btn sec" id="seAddPos" style="width:100%;margin-bottom:12px">+ Позиция</button>
  <p class="note" id="seHist"></p>
  <div class="acts"><button class="btn gh" id="seDel">Удалить</button><button class="btn" id="seOk" style="flex:1">Сохранить</button></div>
 </div></div>
@@ -464,7 +475,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
  <div class="seg" id="skSS"></div>
  <p class="note" id="skSSi"></p>
  <div class="fl"><label>Размер, мм<input type="text" id="skMM" min="0.5" max="40" step="0.1" inputmode="decimal"></label><label>Количество, шт<input type="text" id="skQty" min="1" step="1" inputmode="numeric"></label></div>
- <div class="fl"><label>Заплатили за пакет, ₽<input type="text" id="skPaid" min="0" step="1" inputmode="decimal"></label><label>Дата покупки<input type="text" id="skDate"></label></div>
+ <div class="fl"><label>Заплатили за пакет, <span class="cur">₽</span><input type="text" id="skPaid" min="0" step="1" inputmode="decimal"></label><label>Дата покупки<input type="text" id="skDate"></label></div>
  <div class="acts"><button class="btn" id="skSave">Сохранить</button><button class="btn gh" id="skDel">Удалить</button></div>
 </div></div>
 
@@ -509,7 +520,8 @@ const SYM="123456789ABCDEFGHJKLMNPRSTUVWXYZabdefghkmnqrtБГДЖИЛПФЦЧШЭ
 const EMPTY=65535;
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('ru-RU');
-const rub=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:n<100?2:0})+' ₽';
+const rub=n=>(+n||0).toLocaleString('ru-RU',{maximumFractionDigits:n<100?2:0})+' '+CUR;
+function moneyUI(){document.querySelectorAll('.cur').forEach(e=>e.textContent=CUR);const s=document.getElementById('iCur');if(s)s.value=CUR}
 const txtOn=c=>(c.r*.299+c.g*.587+c.b*.114)>150?'#111':'#fff';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2200)};
@@ -540,6 +552,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 let UNIT=ls.get('strazo.unit')||'ss';
 // дробные числа: можно вводить и через запятую, и через точку; показываем с запятой
 const nv=v=>{const n=+String(v).replace(/\s/g,'').replace(',','.');return isNaN(n)?0:n};
+let CUR=ls.get('strazo.money')||'₽',RATE=+(ls.get('strazo.rate')||0)||0,MARKUP=+(ls.get('strazo.markup')||0)||0;
 const cnum=n=>n===''||n==null?'':String(n).replace('.',',');
 const num=v=>String(+(+v).toFixed(2)).replace('.',',');
 const ssOf=v=>{const e=SS.find(x=>Math.abs(x[1]-v)<.01);if(e)return e[0];let b=null,bd=1;for(const[n,a,c]of SSR){if(v>=a-.05&&v<=c+.05){const d=Math.abs(v-(a+c)/2);if(d<bd){bd=d;b=n}}}return b};
@@ -819,7 +832,8 @@ $('bslot').onchange=e=>{bslot=nv(e.target.value)};
 function curUI(){const d=brushCode&&byCode(brushCode),sw=$('curSw');if(d){sw.style.background=rgb(d);const i=P.colors.findIndex(c=>c.code===brushCode);sw.textContent=i>=0?P.colors[i].sym:'';sw.style.color=txtOn(d);$('curCode').textContent=cname(brushCode)}else{sw.style.background='var(--line)';sw.textContent='';$('curCode').textContent='не выбран'}}
 $('cur').onclick=()=>openPick('Цвет кисти',brushCode?byCode(brushCode):null,code=>{brushCode=code;curUI();if(tool!=='fill')setTool('brush')});
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pv').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
-function priceCS(ci,si){const c=P.colors[ci],s=P.slots[si]||{};return c.price!=null&&c.price!==''?+c.price:(s.price!=null&&s.price!==''?+s.price:+P.price)}
+// своя цена цвета → цена продавца (план покупки) → своя цена размера → общая цена за 1 страз
+function priceCS(ci,si){const c=P.colors[ci],s=P.slots[si]||{};if(c.price!=null&&c.price!=='')return+c.price;const u=PLAN&&PLAN.P===P?PLAN.u[ci+'_'+si]:null;if(u!=null)return u;return s.price!=null&&s.price!==''?+s.price:+P.price}
 function need(n){return Math.ceil(n*(1+(+P.spare||0)/100))}
 function costOf(ci){let t=0;cs[ci].forEach((n,si)=>{if(n)t+=need(n)*priceCS(ci,si)});return t}
 function needOf(ci){return cs[ci].reduce((s,n)=>s+(n?need(n):0),0)}
@@ -829,17 +843,17 @@ function slotsSummary(){// «Круглые 1,5 / 1,9 / 2,9 мм» вместо 
  return g.map(q=>{const mm=q.z.every(z=>z.endsWith(' мм'));return`${q.pre} ${mm?q.z.map(z=>z.slice(0,-3)).join(' / ')+' мм':q.z.join(' / ')}${q.post}`}).join(', ')}
 function colTxt(){const n=P.colors.length,m=P.slots.length>1?items().length:0;return`${n} цвет${n%10===1&&n%100!==11?'':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'а':'ов'}${m>n?` (${m} позиций цвет+размер)`:''}`}
 function wrapTxt(x,t,maxW){const w=t.split(' '),out=[];let cur='';for(const s of w){const tt=cur?cur+' '+s:s;if(cur&&x.measureText(tt).width>maxW){out.push(cur);cur=s}else cur=tt}if(cur)out.push(cur);return out}
-function syncInputs(){$('iPrice').value=cnum(P.price);$('iSpare').value=cnum(P.spare);$('iBag').value=cnum(P.bag);$('iExtra').value=cnum(P.extra)}
+function syncInputs(){$('iPrice').value=cnum(P.price);$('iSpare').value=cnum(P.spare);$('iBag').value=cnum(P.bag);$('iExtra').value=cnum(P.extra);$('iHours').value=cnum(P.hours||'');$('iRate').value=cnum(RATE||'');$('iMarkup').value=cnum(MARKUP||'');moneyUI()}
 function renderPanels(){
- if(!P)return;try{sellRender()}catch(e){}const ord=P.colors.map((c,i)=>i).sort((a,b)=>counts[b]-counts[a]);
+ if(!P)return;try{planCalc()}catch(e){PLAN=null;console.error(e)}try{sellRender();buyRender()}catch(e){console.error(e)}const ord=P.colors.map((c,i)=>i).sort((a,b)=>counts[b]-counts[a]);
  $('legend').innerHTML=ord.map(i=>{const c=P.colors[i],bz=bySz(i);return`<button class="row${i===hl?' hl':''}" data-i="${i}">${swHTML(c,P.colors.indexOf(c))}<span><b>${esc(lbl(c))}</b><small>${fmt(counts[i])} шт · с запасом ${fmt(needOf(i))}${bz?' · '+esc(bz):''}${c.price!=null?' · своя цена':''}</small></span><span class="n">${rub(costOf(i))}</span></button>`}).join('');
- let tot=0,totN=0,cost=0,bags=0;P.colors.forEach((c,i)=>{tot+=counts[i];totN+=needOf(i);cost+=costOf(i);if(P.bag>0)cs[i].forEach(n=>{if(n)bags+=Math.ceil(need(n)/P.bag)})});
- const all=cost+(+P.extra||0),[wc,hc]=cmWH();
- $('tot').innerHTML=`<div class="big"><span>Итого стоимость</span><b>${rub(all)}</b></div><div><span>Страз</span><b>${fmt(tot)}</b></div><div><span>С запасом</span><b>${fmt(totN)}</b></div><div><span>Цветов</span><b>${P.colors.length}</b></div><div><span>Стразы, ₽</span><b>${rub(cost)}</b></div><div><span>Пакетов</span><b>${bags||'—'}</b></div><div><span>Размер, см</span><b>${wc.toFixed(1)}×${hc.toFixed(1)}</b></div>`;
+ let tot=0,totN=0,bags=0;P.colors.forEach((c,i)=>{tot+=counts[i];totN+=needOf(i);if(P.bag>0)cs[i].forEach(n=>{if(n)bags+=Math.ceil(need(n)/P.bag)})});
+ const F=fin(),all=F.self,[wc,hc]=cmWH(),buy=PLAN?PLAN.buy+PLAN.nofSum:0;
+ $('tot').innerHTML=`<div class="big"><span>Себестоимость</span><b>${rub(F.self)}</b></div><div><span>Стразы по расходу</span><b>${rub(F.st)}</b></div><div><span>Изделие и прочее</span><b>${rub(F.extra)}</b></div><div><span>Работа</span><b>${rub(F.work)}</b></div><div><span>Цена продажи${MARKUP?' +'+num(MARKUP)+' %':''}</span><b>${rub(F.sale)}</b></div><div><span>Купить сейчас</span><b>${PLAN&&PLAN.it.some(x=>x.miss)?rub(buy):'—'}</b></div><div><span>Страз с запасом</span><b>${fmt(totN)}</b></div><div><span>Цветов</span><b>${P.colors.length}</b></div><div><span>Пакетов</span><b>${bags||'—'}</b></div><div><span>Размер, см</span><b>${wc.toFixed(1)}×${hc.toFixed(1)}</b></div>`;
  const ae=document.activeElement,inCost=ae&&ae.closest&&ae.closest('#pCost')&&ae.tagName==='INPUT';
  if(!inCost){
-  const szRows=P.slots.map((sl,si)=>{let n=0;cs.forEach(r=>n+=r[si]||0);return`<div class="row" style="cursor:default"><span class="sw" style="background:var(--bg);color:var(--ink)">${si+1}</span><span><b>${esc(slotTxt(sl))}</b><small>${fmt(n)} шт · с запасом ${fmt(need(n))}</small></span><input class="sp" type="text" step="0.01" min="0" inputmode="decimal" placeholder="₽/шт" data-si="${si}" value="${cnum(sl.price??'')}" aria-label="Цена за 1 страз этого размера"></div>`}).join('');
-  $('costList').innerHTML='<h3>По размерам (своя цена за 1 шт)</h3>'+szRows+'<h3 style="margin-top:12px">По цветам</h3>'+ord.map(i=>{const c=P.colors[i],n=needOf(i);return`<div class="row" style="cursor:default">${swHTML(c,P.colors.indexOf(c))}<span><b>${esc(lbl(c))}</b><small>${fmt(n)} шт${P.bag>0?' · '+cs[i].reduce((s,k)=>s+(k?Math.ceil(need(k)/P.bag):0),0)+' пак.':''}</small></span><span class="n">${rub(costOf(i))}</span></div>`}).join('');
+  const szRows=P.slots.map((sl,si)=>{let n=0;cs.forEach(r=>n+=r[si]||0);return`<div class="row" style="cursor:default"><span class="sw" style="background:var(--bg);color:var(--ink)">${si+1}</span><span><b>${esc(slotTxt(sl))}</b><small>${fmt(n)} шт · с запасом ${fmt(need(n))}</small></span><input class="sp" type="text" step="0.01" min="0" inputmode="decimal" placeholder="цена/шт" data-si="${si}" value="${cnum(sl.price??'')}" aria-label="Цена за 1 страз этого размера"></div>`}).join('');
+  $('costList').innerHTML='<h3>По размерам (своя цена за 1 шт, если нет у продавцов)</h3>'+szRows+'<h3 style="margin-top:12px">По цветам</h3>'+ord.map(i=>{const c=P.colors[i],n=needOf(i);return`<div class="row" style="cursor:default">${swHTML(c,P.colors.indexOf(c))}<span><b>${esc(lbl(c))}</b><small>${fmt(n)} шт${P.bag>0?' · '+cs[i].reduce((s,k)=>s+(k?Math.ceil(need(k)/P.bag):0),0)+' пак.':''}</small></span><span class="n">${rub(costOf(i))}</span></div>`}).join('');
   syncInputs()}
  $('info').textContent=`${P.cols}×${P.rows} мест, шаг ${num(P.pitch)} мм${P.gap?' (зазор '+num(P.gap)+' мм)':''}. Стразы: ${slotsSummary()}. Цвета подобраны по экранному оттенку — у разных производителей стразы могут немного отличаться.`;
  $('sub').textContent=`${wc.toFixed(0)}×${hc.toFixed(0)} см · ${P.colors.length} цв. · ${rub(all)}`;
@@ -850,7 +864,9 @@ function renderPanels(){
 let ver=0;
 function changed(){ver++;compact();dirty=true;req();renderPanels();curUI();save()}
 $('legend').onclick=e=>{const b=e.target.closest('.row');if(b)openCol(+b.dataset.i)};
-[['iPrice','price'],['iSpare','spare'],['iBag','bag'],['iExtra','extra']].forEach(([id,k])=>$(id).addEventListener('input',e=>{P[k]=e.target.value===''?0:nv(e.target.value);renderPanels();save()}));
+[['iPrice','price'],['iSpare','spare'],['iBag','bag'],['iExtra','extra'],['iHours','hours']].forEach(([id,k])=>$(id).addEventListener('input',e=>{P[k]=e.target.value===''?0:nv(e.target.value);renderPanels();save()}));
+$('iRate').addEventListener('input',e=>{RATE=nv(e.target.value);ls.set('strazo.rate',String(RATE));renderPanels()});$('iMarkup').addEventListener('input',e=>{MARKUP=nv(e.target.value);ls.set('strazo.markup',String(MARKUP));renderPanels()});
+$('iCur').addEventListener('change',e=>{CUR=e.target.value;ls.set('strazo.money',CUR);moneyUI();changed()});
 $('costList').addEventListener('input',e=>{const t=e.target.closest('.sp');if(!t)return;P.slots[+t.dataset.si].price=t.value===''?null:nv(t.value);renderPanels();save()});
 function setMode(m){mode=m;document.querySelectorAll('#segMode .chip,#vq button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));dirty=true;req()}
 document.querySelectorAll('#segMode .chip,#vq button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
@@ -1125,20 +1141,66 @@ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const k=b.d
  c.toBlob(async bl=>{if(d){try{await d.save({filename:`${projName()} - ${k==='scheme'?'схема':'превью'}.png`,data:bl});toast('Файл сохранён');return}catch(e){if(e.code==='declined')return}}
   const u=URL.createObjectURL(bl);out.innerHTML=`<p class="note">Нажмите и удерживайте картинку, чтобы сохранить её.</p><img id="expImg" alt="Схема" src="${u}">`},'image/png')});
 
-// ===== калькулятор цен продавцов (цены меняются — храним историю) =====
+// ===== продавцы и себестоимость: у продавца позиции «цвет + размер + пакетик + цена», доставка — одна на заказ =====
 let SELL=[];try{SELL=JSON.parse(ls.get('strazo.sell'))||[]}catch(e){SELL=[]}
-const sellSave=()=>ls.set('strazo.sell',JSON.stringify(SELL)),dt=t=>new Date(t).toLocaleDateString('ru-RU');let seI=-1;
-function sellCalc(o){let packs=0,st=0;for(let ci=0;ci<P.colors.length;ci++)for(const n of cs[ci]||[])if(n){const nd=need(n);st+=nd;packs+=Math.ceil(nd/Math.max(1,+o.bag||1))}return{packs,st,sum:packs*(+o.pack||0)+(+o.ship||0)}}
+// старая запись (одна цена пакетика на всё) → позиция «любой цвет, любой размер»
+SELL.forEach(o=>{if(!o.pos){o.pos=+o.bag>0&&+o.pack>0?[{id:'p0',code:null,pal:null,mm:0,bag:+o.bag,pack:+o.pack,t:o.t||Date.now(),h:o.h||[]}]:[];delete o.pack;delete o.bag;delete o.h}});
+const sellSave=()=>ls.set('strazo.sell',JSON.stringify(SELL)),dt=t=>new Date(t).toLocaleDateString('ru-RU');let seI=-1,SEP=[],PLAN=null,buyArm=0;
+const posOk=q=>+q.bag>0&&+q.pack>0;
+const posFits=(q,c,sl)=>(q.code==null||q.code===''||(q.code===c.code&&(!q.pal||q.pal===P.pal)))&&(!+q.mm||Math.abs(+q.mm-sl.mm)<.11);
+const posTxt=q=>`${q.code==null||q.code===''?'любой цвет':cname(q.code,q.pal||curPal())} · ${+q.mm?sizeTxt(+q.mm):'любой размер'} · ${fmt(+q.bag)} шт за ${rub(+q.pack)}`;
+// план покупки: что докупить и у кого, чтобы вместе с доставкой вышло дешевле всего
+function planCalc(){
+ if(!P)return PLAN=null;const it=[];
+ P.colors.forEach((c,ci)=>(cs[ci]||[]).forEach((n,si)=>{if(!n)return;const sl=P.slots[si],nd=need(n),have=stockOf(P.pal,c.code,sl).reduce((s,a)=>s+a.qty,0),miss=Math.max(0,nd-have);
+  const of=SELL.map((o,k)=>{let b=null;for(const q of o.pos||[]){if(!posOk(q)||!posFits(q,c,sl))continue;const packs=Math.ceil(miss/+q.bag),sum=packs*+q.pack,u=+q.pack/+q.bag;if(!b||sum<b.sum-1e-9||Math.abs(sum-b.sum)<1e-9&&u<b.u)b={k,q,packs,sum,u}}return b});
+  it.push({ci,si,n,nd,have,miss,of})}));
+ const cand=SELL.map((o,k)=>k).filter(k=>it.some(x=>x.miss&&x.of[k]));
+ const evalSet=set=>{let tot=0;const ch=[];for(const x of it){if(!x.miss){ch.push(null);continue}let b=null;for(const k of set){const f=x.of[k];if(f&&(!b||f.sum<b.sum-1e-9))b=f}if(!b&&cand.some(k=>x.of[k]))return null;ch.push(b);if(b)tot+=b.sum}const used=new Set(ch.filter(Boolean).map(f=>f.k));used.forEach(k=>tot+=+SELL[k].ship||0);return{tot,ch,used}};
+ let best=null;const m=cand.length;
+ if(m&&m<=10){for(let mask=1;mask<(1<<m);mask++){const r=evalSet(cand.filter((k,i)=>mask>>i&1));if(r&&(!best||r.tot<best.tot-1e-9))best=r}}else if(m)best=evalSet(cand);
+ if(!best)best={tot:0,ch:it.map(()=>null),used:new Set()};
+ const u={};it.forEach((x,i)=>{const f=best.ch[i];let un=null;x.f=f;
+  if(f)un=f.u;else{const st=stockOf(P.pal,P.colors[x.ci].code,P.slots[x.si]).filter(a=>+a.paid>0&&a.qty>0),q=st.reduce((s,a)=>s+a.qty,0),fs=x.of.filter(Boolean);if(q)un=st.reduce((s,a)=>s+val(a),0)/q;else if(fs.length)un=Math.min(...fs.map(f=>f.u))}
+  if(un!=null)u[x.ci+'_'+x.si]=un});
+ const sel=[...best.used].map(k=>{const xs=it.filter(x=>x.f&&x.f.k===k);return{k,xs,packs:xs.reduce((a,x)=>a+x.f.packs,0),sum:xs.reduce((a,x)=>a+x.f.sum,0),ship:+SELL[k].ship||0}});
+ PLAN={P,it,u,sel,buy:best.tot,nof:[]};PLAN.nof=it.filter(x=>x.miss&&!x.f);PLAN.nofSum=PLAN.nof.reduce((s,x)=>s+x.miss*priceCS(x.ci,x.si),0);return PLAN}
+// себестоимость: стразы по расходу + изделие + работа; цена продажи = себестоимость + наценка
+function fin(){let st=0;P.colors.forEach((c,i)=>st+=costOf(i));const extra=+P.extra||0,work=(+P.hours||0)*(+RATE||0),self=st+extra+work;return{st,extra,work,self,sale:self*(1+(+MARKUP||0)/100)}}
+function buyRender(){const el=$('buyList');if(!el||!P||!PLAN)return;const pl=PLAN,ord=pl.it.slice().sort((a,b)=>(b.miss-a.miss)||(b.nd-a.nd));
+ if(!pl.it.length){el.innerHTML='';return}
+ let h=ord.map(x=>{const c=P.colors[x.ci],sl=P.slots[x.si],f=x.f,o=f&&SELL[f.k];
+  const r2=!x.miss?'<small style="color:#2e7d32">✓ хватает со склада</small>':f?`<small>${fmt(f.packs)} пак. по ${fmt(+f.q.bag)} шт у «${esc(o.name||'продавца')}» — <b>${rub(f.sum)}</b>${f.packs*+f.q.bag-x.miss>0?' · останется '+fmt(f.packs*+f.q.bag-x.miss)+' шт':''}</small>`:`<small style="color:var(--acc)">нет у продавцов — ≈ ${rub(x.miss*priceCS(x.ci,x.si))} по цене за 1 страз</small>`;
+  return`<div class="row" style="cursor:default">${swHTML(c,x.ci)}<span><b>${esc(lbl(c))} · ${esc(sizeTxt(sl.mm))}</b><small>нужно ${fmt(x.nd)} · на складе ${fmt(x.have)}</small>${r2}</span><span class="n" style="color:${x.miss?'var(--acc)':'#2e7d32'}">${x.miss?'докупить '+fmt(x.miss):'✓'}</span></div>`}).join('');
+ h+=pl.sel.map(s=>{const o=SELL[s.k];return`<div class="fixr"><span><b>${esc(o.name||'Продавец')}</b><small>${fmt(s.packs)} пак. = ${rub(s.sum)}${s.ship?' + доставка '+rub(s.ship):''}</small></span><b>${rub(s.sum+s.ship)}</b></div>`}).join('');
+ const any=pl.sel.length;
+ if(pl.it.some(x=>x.miss))h+=`<div class="fixr"><span><b>Купить сейчас</b>${pl.nof.length?`<small>ещё ${pl.nof.length} поз. без продавца ≈ ${rub(pl.nofSum)}</small>`:''}</span><b>${rub(pl.buy+pl.nofSum)}</b></div>`;
+ if(any)h+=`<button class="btn sec" id="bBought" style="width:100%;margin-top:8px">Купила — положить на склад</button>`;
+ el.innerHTML=h}
+$('buyList').onclick=e=>{if(!e.target.closest('#bBought')||!PLAN)return;const b=$('bBought');if(Date.now()-buyArm>4000){buyArm=Date.now();b.textContent='Нажмите ещё раз: пакеты попадут на склад';return}buyArm=0;
+ let n=0;const d=new Date().toLocaleDateString('ru-RU');for(const x of PLAN.it){const f=x.f;if(!f)continue;const sl=P.slots[x.si],o=SELL[f.k];STOCK.push({id:Date.now().toString(36)+(n++),pal:P.pal,code:P.colors[x.ci].code,kind:sl.kind,shape:sl.shape,mm:sl.mm,qty:f.packs*+f.q.bag,paid:f.sum,date:d,from:o.name||''})}
+ saveStock();changed();toast(`На склад: ${n} поз. Остаток пакетиков останется на складе`)};
 function sellRender(){const el=$('sellList');if(!el||!P)return;if(!SELL.length){el.innerHTML='<p class="note">Продавцов пока нет.</p>';return}
- const r=SELL.map((o,i)=>({o,i,...sellCalc(o)})).sort((a,b)=>a.sum-b.sum),best=r[0].sum;
- el.innerHTML=r.map(({o,i,packs,sum})=>`<div class="fixr" data-se="${i}" style="cursor:pointer"><span><b>${esc(o.name||'Продавец')}</b>${sum===best&&r.length>1?' <em>дешевле всех</em>':''}<small>${fmt(+o.pack||0)} ₽ за ${fmt(+o.bag||0)} шт (${((+o.pack||0)/Math.max(1,+o.bag||1)).toFixed(3).replace('.',',')} ₽/шт)${+o.ship?' + доставка '+fmt(+o.ship)+' ₽':''} · цена от ${dt(o.t||Date.now())}${o.note?' · '+esc(o.note):''}</small><small>На эту схему: ${fmt(packs)} пакетиков = <b>${fmt(Math.round(sum))} ₽</b></small></span><button class="chip" data-seu="${i}">Взять цену</button></div>`).join('')}
-function openSell(i){seI=i;const o=i>=0?SELL[i]:{name:'',pack:'',bag:+(P&&P.bag)||1000,ship:0,note:''};$('seTtl').textContent=i>=0?'Продавец':'Новый продавец';$('seName').value=o.name||'';$('sePack').value=o.pack??'';$('seBag').value=o.bag??'';$('seShip').value=o.ship||'';$('seNote').value=o.note||'';
- $('seHist').innerHTML=i>=0&&o.h&&o.h.length?'Раньше: '+o.h.slice(-5).reverse().map(x=>`${fmt(x.pack)} ₽ (${dt(x.t)})`).join(', '):'';$('seDel').style.display=i>=0?'':'none';open('shSell')}
+ el.innerHTML=SELL.map((o,i)=>{const ps=(o.pos||[]).filter(posOk),fit=PLAN?PLAN.it.filter(x=>x.of[i]).length:0,s=PLAN&&PLAN.sel.find(z=>z.k===i),t=Math.max(o.t||0,...ps.map(q=>q.t||0));
+  return`<div class="fixr" data-se="${i}" style="cursor:pointer"><span><b>${esc(o.name||'Продавец')}</b>${s?' <em>в плане покупки</em>':''}<small>${ps.length?ps.slice(0,3).map(posTxt).map(esc).join('<br>')+(ps.length>3?'<br>и ещё '+(ps.length-3):''):'нет позиций — нажмите, чтобы вписать цены'}</small><small>${+o.ship?'доставка '+rub(+o.ship)+' · ':''}${t?'цены от '+dt(t)+' · ':''}подходит к схеме: ${fit} из ${PLAN?PLAN.it.length:0}${s?' · купить на '+rub(s.sum+s.ship):''}${o.note?' · '+esc(o.note):''}</small></span></div>`}).join('')}
+function sePosRender(){const cols=P?P.colors:[],mms=P?[...new Set(P.slots.map(s=>+s.mm))]:[];
+ $('sePos').innerHTML=(SEP.length?'<div class="pos posh"><span>Цвет · размер</span><span>Страз в пакете</span><span>Цена пакета</span><span></span></div>':'')+SEP.map((q,j)=>{const cOpt=cols.map(c=>`<option value="${esc(c.code)}"${q.code===c.code?' selected':''}>${esc(lbl(c))}</option>`).join('')+(q.code&&!cols.some(c=>c.code===q.code)?`<option value="${esc(q.code)}" selected>${esc(cname(q.code,q.pal||curPal()))}</option>`:'');
+  const ms=mms.slice();if(+q.mm&&!ms.some(m=>Math.abs(m-q.mm)<.01))ms.push(+q.mm);
+  return`<div class="pos" data-j="${j}"><select data-f="code" aria-label="Цвет"><option value="">Любой цвет</option>${cOpt}</select><select data-f="mm" aria-label="Размер"><option value="0">Любой</option>${ms.map(m=>`<option value="${m}"${Math.abs(m-(+q.mm||0))<.01?' selected':''}>${esc(sizeTxt(m))}</option>`).join('')}</select><input type="text" data-f="bag" inputmode="numeric" placeholder="шт в пак." value="${q.bag??''}" aria-label="Страз в пакетике"><input type="text" data-f="pack" inputmode="decimal" placeholder="цена" value="${cnum(q.pack??'')}" aria-label="Цена пакетика"><button class="ib" data-del="${j}" aria-label="Убрать позицию"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`}).join('')||'<p class="note">Позиций пока нет.</p>'}
+function sePosRead(){$('sePos').querySelectorAll('.pos').forEach(r=>{const q=SEP[+r.dataset.j];r.querySelectorAll('[data-f]').forEach(e=>{const f=e.dataset.f,v=e.value;if(f==='code'){q.code=v||null;q.pal=v?(P?P.pal:curPal()):null}else if(f==='mm')q.mm=+v||0;else if(f==='bag')q.bag=Math.round(nv(v))||'';else q.pack=v===''?'':nv(v)})})}
+function openSell(i){seI=i;const o=i>=0?SELL[i]:{name:'',ship:0,note:'',pos:[]};$('seTtl').textContent=i>=0?'Продавец':'Новый продавец';$('seName').value=o.name||'';$('seShip').value=cnum(o.ship||'');$('seNote').value=o.note||'';
+ SEP=(o.pos||[]).map(q=>({...q,h:(q.h||[]).slice()}));if(!SEP.length)SEP.push({id:Date.now().toString(36),code:null,pal:null,mm:P&&P.slots.length===1?+P.slots[0].mm:0,bag:'',pack:''});sePosRender();
+ const hs=[];(o.pos||[]).forEach(q=>(q.h||[]).forEach(x=>hs.push({...x,q})));hs.sort((a,b)=>b.t-a.t);
+ $('seHist').innerHTML=hs.length?'Раньше: '+hs.slice(0,5).map(x=>`${esc(x.q.code?cname(x.q.code,x.q.pal):'любой цвет')} — ${rub(+x.pack)} (${dt(x.t)})`).join(', '):'';$('seDel').style.display=i>=0?'':'none';open('shSell')}
 $('bAddSell').onclick=()=>openSell(-1);
-$('sellList').onclick=e=>{const u=e.target.closest('[data-seu]');if(u){const o=SELL[+u.dataset.seu];P.price=Math.round((+o.pack||0)/Math.max(1,+o.bag||1)*1e4)/1e4;P.bag=+o.bag||P.bag;syncInputs();changed();toast('Цены «'+(o.name||'продавца')+'» подставлены в расчёт');return}const r=e.target.closest('[data-se]');if(r)openSell(+r.dataset.se)};
-$('seOk').onclick=()=>{const pack=nv($('sePack').value),bag=Math.round(nv($('seBag').value));if(!(pack>=0)||!(bag>0))return toast('Впишите цену пакетика и сколько в нём страз');
- const o=seI>=0?SELL[seI]:{h:[]};if(seI>=0&&+o.pack!==pack){o.h=o.h||[];o.h.push({pack:+o.pack,t:o.t||Date.now()});o.t=Date.now()}if(seI<0)o.t=Date.now();Object.assign(o,{name:$('seName').value.trim(),pack,bag,ship:nv($('seShip').value)||0,note:$('seNote').value.trim()});if(seI<0)SELL.push(o);sellSave();close('shSell');sellRender()};
-$('seDel').onclick=()=>{if(seI<0)return;SELL.splice(seI,1);sellSave();close('shSell');sellRender()};
+$('seAddPos').onclick=()=>{sePosRead();const l=SEP[SEP.length-1]||{};SEP.push({id:Date.now().toString(36),code:null,pal:null,mm:+l.mm||0,bag:l.bag||'',pack:''});sePosRender()};
+$('sePos').onclick=e=>{const d=e.target.closest('[data-del]');if(!d)return;sePosRead();SEP.splice(+d.dataset.del,1);sePosRender()};
+$('sellList').onclick=e=>{const r=e.target.closest('[data-se]');if(r)openSell(+r.dataset.se)};
+$('seOk').onclick=()=>{sePosRead();const ps=SEP.filter(q=>q.bag!==''||q.pack!=='');if(ps.some(q=>!posOk(q)))return toast('В каждой позиции впишите, сколько страз в пакетике и цену');
+ const o=seI>=0?SELL[seI]:{},old=o.pos||[],now=Date.now();
+ ps.forEach(q=>{const p=old.find(x=>x.id===q.id);if(!p){q.t=now;q.h=[]}else if(+p.pack!==+q.pack||+p.bag!==+q.bag){q.h=(p.h||[]).concat({pack:+p.pack,bag:+p.bag,t:p.t||now});q.t=now}});
+ Object.assign(o,{name:$('seName').value.trim(),ship:nv($('seShip').value)||0,note:$('seNote').value.trim(),pos:ps,t:o.t||now});if(seI<0)SELL.push(o);sellSave();close('shSell');changed()};
+$('seDel').onclick=()=>{if(seI<0)return;SELL.splice(seI,1);sellSave();close('shSell');changed()};
 
 // ===== файл проекта и «на почту» =====
 // имя файла: «Название 30x40 см UFT-X6G» — по нему сразу видно размер; только буквы, цифры, пробел, точка, _ и -
@@ -1223,7 +1285,7 @@ function tuUI(){document.querySelectorAll('#tuLay [data-tl]').forEach(b=>b.class
 let tuG0=0;
 function openTune(){if(!P||!photo)return openFix();tuG0=typeof WZ==='object'&&WZ&&WZ.g0!=null?WZ.g0:(S.layout==='rand'?0:S.gap);S.mir=!!P.mir;tuUI();open('shTune')}
 async function tuRegen(){if(!photo||!P)return;if(tuBusy){tuAgain=true;return}tuBusy=true;$('tuInfo').textContent='Пересчитываю…';
- try{const keep={id:P.id,name:P.name,photo:P.photo,price:P.price,spare:P.spare,bag:P.bag,extra:P.extra},np=await generate(photo,S,()=>{});P=norm(np);Object.assign(P,keep);if(S.mir)mirrorP();undo=[];redo=[];await loadSrc();if(P.layout==='grid'&&!P.multi)cleanup();hl=-1;changed();fit();tuPreview()}
+ try{const keep={id:P.id,name:P.name,photo:P.photo,price:P.price,spare:P.spare,bag:P.bag,extra:P.extra,hours:P.hours},np=await generate(photo,S,()=>{});P=norm(np);Object.assign(P,keep);if(S.mir)mirrorP();undo=[];redo=[];await loadSrc();if(P.layout==='grid'&&!P.multi)cleanup();hl=-1;changed();fit();tuPreview()}
  catch(e){toast('Ошибка: '+e.message)}finally{tuBusy=false;if(tuAgain){tuAgain=false;tuRegen()}}}
 const tuLater=()=>{clearTimeout(tuT);tuT=setTimeout(tuRegen,250)};
 for(const[i,o,k]of TU){$(i).oninput=e=>{S[k]=+e.target.value;$(o).textContent=S[k]};$(i).onchange=tuLater}
@@ -1239,9 +1301,9 @@ let wzEdit=null;
 function stateFromP(){if(!P)return;const g=P.gen||{};for(const k of['k','br','ct','st','bw','cut','skip','inv','bal','refl'])if(g[k]!=null)S[k]=g[k];S.crop=g.crop||S.crop||{x:0,y:0,w:1,h:1};
  S.layout=P.layout;S.gap=+P.gap||0;S.pal=P.pal||S.pal;S.bg=P.bg||S.bg;S.multi=P.slots.length>1;if(S.multi)S.mslots=P.slots.map(x=>({...x}));else S.slots=[{...P.slots[0]}];const[w,h]=cmWH();S.w=Math.round(w*10)/10;S.h=Math.round(h*10)/10;S.mir=!!P.mir}
 async function reWizard(at){if(!P)return;if(!photo&&P.photo){await new Promise(r=>{const i=new Image();i.onload=()=>{setPhoto(i);r()};i.onerror=r;i.src=P.photo})}
- if(!photo)return toast('У этой схемы нет исходного фото — начните новую');stateFromP();wzEdit={id:P.id,name:P.name,price:P.price,spare:P.spare,bag:P.bag,extra:P.extra};
+ if(!photo)return toast('У этой схемы нет исходного фото — начните новую');stateFromP();wzEdit={id:P.id,name:P.name,price:P.price,spare:P.spare,bag:P.bag,extra:P.extra,hours:P.hours};
  const flow=wearFlow||P.wear?'wear':'photo';WZ={flow,i:0,g0:S.layout==='rand'?0:S.gap};const st=WSTEPS[flow];WZ.i=Math.max(0,st.indexOf(at||'colors'));wzRender();open('shWiz');toast('Меняйте что нужно — «Назад»/«Дальше». Фото и остальные настройки сохранены')}
-$('tuBack').onclick=()=>{close('shTune');const st=WSTEPS[WZ.flow]||WSTEPS.photo;wzEdit={id:P.id,name:P.name,price:P.price,spare:P.spare,bag:P.bag,extra:P.extra};WZ.i=st.length-1;wzRender();open('shWiz')};
+$('tuBack').onclick=()=>{close('shTune');const st=WSTEPS[WZ.flow]||WSTEPS.photo;wzEdit={id:P.id,name:P.name,price:P.price,spare:P.spare,bag:P.bag,extra:P.extra,hours:P.hours};WZ.i=st.length-1;wzRender();open('shWiz')};
 $('bReWiz').onclick=()=>reWizard('colors');
 $('bMir').onclick=()=>{if(!P)return;pushUndo();mirrorP();changed();toast(P.mir?'Выкладка отзеркалена':'Выкладка вернулась как было')};
 
@@ -1589,10 +1651,10 @@ $('libList').onclick=e=>{const r=e.target.closest('[data-ren]'),d=e.target.close
  if(row&&!(P&&row.dataset.id===P.id)){openProject(row.dataset.id)}};
 function openProject(id){try{const raw=ls.get('strazo.p.'+id);if(!raw)return toast('Схема не найдена');saveNow();const o=parseProject(raw);P=o;undo=[];redo=[];hl=-1;bslot=-1;loadSrc().then(()=>{recount();changed();fit();close('shLib');toast('Открыта: '+(P.name||'схема'))});if(o.photo){const im=new Image();im.onload=()=>setPhoto(im);im.src=o.photo}else photo=null;ls.set('strazo.cur',id)}catch(e){toast('Не удалось открыть схему')}}
 $('libCopy').onclick=()=>{if(!P)return;saveNow();P.id=newId();P.name=(P.name||'Схема')+' (копия)';save();libTouch();setTimeout(renderLib,1000);toast('Копия сохранена')};
-$('libBackup').onclick=async()=>{saveNow();const l=libGet(),o={app:'Strazia',v:1,lib:l,projects:{},stock:STOCK,pals:UPALS};for(const e of l){const r=ls.get('strazo.p.'+e.id);if(r)o.projects[e.id]=r}
+$('libBackup').onclick=async()=>{saveNow();const l=libGet(),o={app:'Strazia',v:1,lib:l,projects:{},stock:STOCK,pals:UPALS,sell:SELL};for(const e of l){const r=ls.get('strazo.p.'+e.id);if(r)o.projects[e.id]=r}
  const bl=new Blob([JSON.stringify(o)],{type:'application/json'}),d=await getDl(),name=`strazia-kopiya-${new Date().toISOString().slice(0,10)}.json`;if(d){try{await d.save({filename:name,data:bl});toast('Копия всех схем сохранена в «Загрузки/Strazia»')}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;a.click()}};
 $('libRestore').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(String(r.result));if(o.app!=='Strazia')throw 0;
- if(o.kind==='project'){saveNow();const np=parseProject(o.project),l=libGet();if(!np.id||l.some(x=>x.id===np.id))np.id=newId();P=np;undo=[];redo=[];hl=-1;bslot=-1;saveNow();if(P.photo){const im=new Image();im.onload=()=>setPhoto(im);im.src=P.photo}else photo=null;loadSrc().then(()=>{recount();changed();fit();close('shLib');renderLib();toast('Проект открыт: '+(P.name||'схема')+' — можно править')});return}const l=libGet();let n=0;for(const en of o.lib||[]){if(o.projects[en.id]&&!l.some(x=>x.id===en.id)){ls.set('strazo.p.'+en.id,o.projects[en.id]);l.push(en);n++}}libSet(l);if(o.stock&&!STOCK.length){STOCK=o.stock;saveStock()}if(o.pals&&!UPALS.length){ls.set('strazo.pals',JSON.stringify(o.pals));regPals()}renderLib();toast(`Загружено схем: ${n}`)}catch(err){toast('Это не файл копии Стразии')}};r.readAsText(f);e.target.value=''};
+ if(o.kind==='project'){saveNow();const np=parseProject(o.project),l=libGet();if(!np.id||l.some(x=>x.id===np.id))np.id=newId();P=np;undo=[];redo=[];hl=-1;bslot=-1;saveNow();if(P.photo){const im=new Image();im.onload=()=>setPhoto(im);im.src=P.photo}else photo=null;loadSrc().then(()=>{recount();changed();fit();close('shLib');renderLib();toast('Проект открыт: '+(P.name||'схема')+' — можно править')});return}const l=libGet();let n=0;for(const en of o.lib||[]){if(o.projects[en.id]&&!l.some(x=>x.id===en.id)){ls.set('strazo.p.'+en.id,o.projects[en.id]);l.push(en);n++}}libSet(l);if(o.stock&&!STOCK.length){STOCK=o.stock;saveStock()}if(o.sell&&!SELL.length){SELL=o.sell;sellSave()}if(o.pals&&!UPALS.length){ls.set('strazo.pals',JSON.stringify(o.pals));regPals()}renderLib();toast(`Загружено схем: ${n}`)}catch(err){toast('Это не файл копии Стразии')}};r.readAsText(f);e.target.value=''};
 
 // ===== цвета ткани «дьявольской точности» =====
 const FABC=[['Белый','#ffffff'],['Молочный','#f6f0e1'],['Бежевый','#e8d9c0'],['Песочный','#d8bf8f'],['Жёлтый','#f2c230'],['Горчичный','#c9a227'],['Оранжевый','#ef7d1a'],['Коралловый','#f2735b'],['Красный','#c8102e'],['Алый','#e0182d'],['Бордовый','#6d1a2b'],['Вишнёвый','#8e1b3a'],['Розовый','#f2a6c4'],['Пудровый','#e9c6c2'],['Фуксия','#d4237a'],['Сиреневый','#c3a6dc'],['Фиолетовый','#5b2a86'],['Баклажан','#3b1f3a'],['Тёмно-синий','#14213d'],['Синий','#1f3a93'],['Королевский синий','#2a52be'],['Голубой','#8ec5ea'],['Бирюзовый','#1aa6a6'],['Мятный','#a8e6cf'],['Изумрудный','#0b6e4f'],['Зелёный','#1b8a3a'],['Травяной','#5aa02c'],['Оливковый','#6b6b2a'],['Хаки','#8a865d'],['Бутылочный','#123d2b'],['Коричневый','#6b4226'],['Шоколад','#3e2316'],['Серый','#9e9e9e'],['Графит','#2b292c'],['Чёрный','#111111'],['Серебро','#c0c0c8'],['Золото','#c9a646']];
@@ -1791,7 +1853,7 @@ if(load()){loadSrc().then(()=>{recount();renderPanels();curUI();fit();newUI()})}
 else{newUI();const im=sample();im.onload=async()=>{setPhoto(im);S={...S,w:30,h:40,k:24};P=norm(await generate(im,S,()=>{}));P.photo=im.src;P.name='Пример';await loadSrc();cleanup();recount();renderPanels();curUI();fit();newUI();open('shStart')}}
 setMode(mode);
 
-if(window.__STRZ_DEV)window.__t={get P(){return P},totalStones:()=>totalStones(),makePDF:(m,mi)=>makePDF(m,mi),schemeCode:()=>schemeCode(),exportCanvas:k=>exportCanvas(k),readPhoto:f=>readPhoto(f),rawPreview:u=>rawPreview(u),generate:(i,o)=>generate(i,o,()=>{}),load:async np=>{P=norm(np);await loadSrc();changed();fit()},slotsSummary:()=>slotsSummary(),colTxt:()=>colTxt(),xlsx:()=>xlsx()};
+if(window.__STRZ_DEV)window.__t={get P(){return P},totalStones:()=>totalStones(),makePDF:(m,mi)=>makePDF(m,mi),schemeCode:()=>schemeCode(),exportCanvas:k=>exportCanvas(k),readPhoto:f=>readPhoto(f),rawPreview:u=>rawPreview(u),generate:(i,o)=>generate(i,o,()=>{}),load:async np=>{P=norm(np);await loadSrc();changed();fit()},slotsSummary:()=>slotsSummary(),colTxt:()=>colTxt(),xlsx:()=>xlsx(),plan:()=>{const r=planCalc();return{buy:r.buy,nofSum:r.nofSum,sel:r.sel.map(z=>({name:SELL[z.k].name,packs:z.packs,sum:z.sum,ship:z.ship})),it:r.it.map(x=>({code:P.colors[x.ci].code,nd:x.nd,miss:x.miss,seller:x.f?SELL[x.f.k].name:null,packs:x.f?x.f.packs:0}))}},fin:()=>fin()};
 }
 </script>
 </body>
