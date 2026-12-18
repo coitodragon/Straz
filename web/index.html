@@ -149,6 +149,7 @@ h3{font-size:13px;margin:4px 0 6px;color:var(--mut);font-weight:700}
     <h3>Ткань (фон)</h3>
     <div class="seg" id="segBgV"></div>
     <div class="acts"><button class="btn gh" id="bCutBg">Удалить фон</button><button class="btn gh" id="bFillBg">Заменить фон стразами…</button></div>
+    <button class="btn sec" id="bReWiz" style="width:100%">← Изменить шаги: цвета, стразы, обрезка, размер, расположение</button>
     <div class="acts"><button class="btn gh" id="bMir">Отзеркалить выкладку ⇆</button><button class="btn gh" id="bRed">Уменьшить расход цветов</button></div>
     <button class="btn gh" id="bCal" style="width:100%">Проверить 1:1 по банковской карте</button>
     <h3>Слои</h3>
@@ -410,7 +411,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
   <div class="hrow" style="gap:8px"><input type="text" id="tuSzIn" inputmode="decimal" placeholder="размер, мм" style="max-width:130px"><button class="chip" id="tuSzAdd">+ Добавить размер</button></div></div>
  <label class="chk" id="tuReflL"><input type="checkbox" id="tuRefl"> <span><b>Учитывать рефлекс</b><small style="display:block;color:var(--mut)">Страз отражает соседние — цвета подбираются так, чтобы картина смотрелась как на фото уже в стразах</small></span></label>
  <div class="acts"><button class="btn gh" id="tuMir">Отзеркалить ⇆</button><button class="btn gh" id="tuReset">Сбросить</button></div>
- <div class="acts wzn"><button class="btn" id="tuOk" style="flex:1">Дальше — проверить цвета</button></div>
+ <div class="acts wzn"><button class="btn gh" id="tuBack">← Назад к шагам</button><button class="btn" id="tuOk" style="flex:1">Дальше — проверить цвета</button></div>
 </div></div>
 <div class="sheet" id="shFix"><div class="sh">
  <div class="shh"><h2>Проверьте цвета</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -594,14 +595,18 @@ function norm(p){if(!p.slots)p.slots=[{kind:p.drill==='rd'?'rd':'sq',mm:p.drill=
  if(!p.pitch)p.pitch=Math.max(...p.slots.map(s=>+s.mm))+p.gap;if(!p.sz||p.sz.length!==p.cells.length)p.sz=new Uint8Array(p.cells.length);p.multi=p.slots.length>1;return p}
 
 // ===== генерация схемы =====
-function srcCanvas(img,cols,rows,ta){
- // обрезка по центру под пропорции изделия и ступенчатое уменьшение
- const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,ia=iw/ih;
- let sw=iw,sh=ih,sx=0,sy=0;if(ia>ta){sw=ih*ta;sx=(iw-sw)/2}else{sh=iw/ta;sy=(ih-sh)/2}
+function srcCanvas(img,cols,rows,ta,crop){
+ // 0.7.2: берётся только область, выбранная рамкой (crop: доли 0..1). Ничего не обрезается само: если пропорции размера
+ // не совпали с рамкой, рисунок вписывается целиком, а поля по краям остаются пустыми (без страз)
+ const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,cr=crop&&crop.w>0&&crop.h>0?crop:{x:0,y:0,w:1,h:1};
+ let sx=cr.x*iw,sy=cr.y*ih,sw=cr.w*iw,sh=cr.h*ih;const ia=sw/sh;
  let c=document.createElement('canvas'),w=sw,h=sh;c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));
  let x=c.getContext('2d');x.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
  while(w/2>cols*1.5&&h/2>rows*1.5){w/=2;h/=2;const n=document.createElement('canvas');n.width=Math.max(1,Math.round(w));n.height=Math.max(1,Math.round(h));const nx=n.getContext('2d');nx.imageSmoothingQuality='high';nx.drawImage(c,0,0,n.width,n.height);c=n}
- const o=document.createElement('canvas');o.width=cols;o.height=rows;const ox=o.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(c,0,0,cols,rows);return o;
+ const o=document.createElement('canvas');o.width=cols;o.height=rows;const ox=o.getContext('2d');ox.imageSmoothingQuality='high';
+ let fw=1,fh=1;if(Math.abs(ia/ta-1)>.02){if(ia>ta)fh=ta/ia;else fw=ia/ta}const dw=cols*fw,dh=rows*fh,dx=(cols-dw)/2,dy=(rows-dh)/2;
+ if(fw<1||fh<1){ox.fillStyle='#fff';ox.fillRect(0,0,cols,rows)}ox.drawImage(c,dx,dy,dw,dh);
+ o._pad=fw<1||fh<1?[Math.ceil(dx),Math.ceil(dy),Math.floor(dx+dw),Math.floor(dy+dh)]:null;return o;
 }
 function adjust(d,br,ct,st){
  const cf=(259*(ct*2.55+255))/(255*(259-ct*2.55)),sf=1+st/50;
@@ -613,12 +618,13 @@ async function generate(img,opt,onp){
  const gap=Math.max(0,+opt.gap||0),pitch=Math.max(...slots.map(s=>+s.mm))+gap;
  const[cols,rows]=dims(opt.w,opt.h,opt.layout,pitch),[ew,eh]=ext({layout:opt.layout,cols,rows});
  if(cols*rows>400000)throw new Error('слишком много страз — увеличьте размер страза или уменьшите изделие');
- const sc=srcCanvas(img,cols,rows,ew/eh),xc=sc.getContext('2d'),id=xc.getImageData(0,0,cols,rows),d=id.data;
+ const sc=srcCanvas(img,cols,rows,ew/eh,opt.crop),xc=sc.getContext('2d'),id=xc.getImageData(0,0,cols,rows),d=id.data;
  adjust(d,opt.br,opt.ct,opt.st);xc.putImageData(id,0,0);
  const n=cols*rows,L=new Float32Array(n*3);
  for(let i=0;i<n;i++){const v=lab(d[i*4],d[i*4+1],d[i*4+2]);L[i*3]=v[0];L[i*3+1]=v[1];L[i*3+2]=v[2]}
  if(opt.bw)for(let i=0;i<n;i++){L[i*3+1]=0;L[i*3+2]=0}
  const empty=new Uint8Array(n);
+ if(sc._pad){const[a0,b0,a1,b1]=sc._pad;for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(x<a0||x>=a1||y<b0||y>=b1)empty[y*cols+x]=1}
  // удаление фона фото: самый частый оттенок по краям, заливка от краёв
  if(opt.cut>0){const tol=(opt.cut===1?12:22)**2,B=[];for(let x=0;x<cols;x++)B.push(x,(rows-1)*cols+x);for(let y=1;y<rows-1;y++)B.push(y*cols,y*cols+cols-1);
   const bins={};let best=null;for(const i of B){const k=Math.round(L[i*3]/10)+','+Math.round(L[i*3+1]/10)+','+Math.round(L[i*3+2]/10);const b=bins[k]||(bins[k]=[0,0,0,0]);b[0]++;b[1]+=L[i*3];b[2]+=L[i*3+1];b[3]+=L[i*3+2];if(!best||b[0]>best[0])best=b}
@@ -654,7 +660,7 @@ async function generate(img,opt,onp){
  onp(.9);
  return{cols,rows,w:opt.w,h:opt.h,layout:opt.layout,pitch,gap,slots,multi,sz,pal:opt.pal,bg:opt.bg,cells,
   colors:chosen.map((c,i)=>({code:c.code,r:c.r,g:c.g,b:c.b,sym:SYM[i%SYM.length],mk:i,price:c.price>0?+c.price:null})),src:sc.toDataURL('image/png'),
-  gen:{k:opt.k,br:+opt.br||0,ct:+opt.ct||0,st:+opt.st||0,bw:!!opt.bw,cut:+opt.cut||0,skip:+opt.skip||0,inv:!!opt.inv,bal:+opt.bal||0,refl:!!opt.refl},
+  gen:{k:opt.k,br:+opt.br||0,ct:+opt.ct||0,st:+opt.st||0,bw:!!opt.bw,cut:+opt.cut||0,skip:+opt.skip||0,inv:!!opt.inv,bal:+opt.bal||0,refl:!!opt.refl,crop:opt.crop||null},
   price:P?P.price:0.05,spare:P?P.spare:10,bag:P?P.bag:1000,extra:P?P.extra:0};
 }
 
@@ -983,7 +989,7 @@ $('iFile').onchange=$('iFile2').onchange=e=>{const f=e.target.files[0];e.target.
 $('bRot').onclick=()=>rotPhoto();
 $('bNew').onclick=()=>open('shStart');
 async function runGen(){if(!photo)return toast('Выберите фото');const pr=$('prog'),bar=pr.firstElementChild;pr.style.display='block';$('bGen').disabled=true;toast('Создаю схему…');
- try{const np=await generate(photo,S,p=>bar.style.width=p*100+'%');const oldPal=P&&P.pal;P=norm(np);P.photo=photo.src;undo=[];redo=[];bslot=-1;if(oldPal!==P.pal)brushCode=null;await loadSrc();if(P.layout==='grid'&&!P.multi)cleanup();hl=-1;changed();fit();close('shNew');toast(`Готово: ${fmt(totalStones())} страз, ${P.colors.length} цветов. Схема сохранена в «Мои схемы»`);if(window.afterGen)afterGen()}
+ try{const np=await generate(photo,S,p=>bar.style.width=p*100+'%');const oldPal=P&&P.pal;P=norm(np);P.photo=photo.src;if(wzEdit){Object.assign(P,wzEdit);wzEdit=null}if(S.mir)mirrorP();P.wear=WZ&&WZ.flow==='wear'||undefined;undo=[];redo=[];bslot=-1;if(oldPal!==P.pal)brushCode=null;await loadSrc();if(P.layout==='grid'&&!P.multi)cleanup();hl=-1;changed();fit();close('shNew');toast(`Готово: ${fmt(totalStones())} страз, ${P.colors.length} цветов. Схема сохранена в «Мои схемы»`);if(window.afterGen)afterGen()}
  catch(err){toast('Ошибка: '+err.message)}finally{pr.style.display='none';bar.style.width=0;$('bGen').disabled=false}}
 $('bGen').onclick=runGen;
 function loadSrc(){return new Promise(r=>{if(!P||!P.src){srcImg=null;return r()}const i=new Image();i.onload=()=>{srcImg=i;r()};i.onerror=()=>r();i.src=P.src})}
@@ -1228,6 +1234,15 @@ $('tuSzAdd').onclick=()=>{const v=nv($('tuSzIn').value);if(!(v>=1&&v<=20))return
 $('tuMir').onclick=()=>{S.mir=!S.mir;mirrorP();changed();tuPreview()};
 $('tuReset').onclick=()=>{S.br=S.ct=S.st=S.bal=0;S.refl=false;tuUI();tuLater()};
 $('tuOk').onclick=()=>{close('shTune');openFix()};
+// ===== шаг назад: вернуться в мастер с теми же фото и настройками, поменять что угодно; схема пересоздаётся на месте прежней =====
+let wzEdit=null;
+function stateFromP(){if(!P)return;const g=P.gen||{};for(const k of['k','br','ct','st','bw','cut','skip','inv','bal','refl'])if(g[k]!=null)S[k]=g[k];S.crop=g.crop||S.crop||{x:0,y:0,w:1,h:1};
+ S.layout=P.layout;S.gap=+P.gap||0;S.pal=P.pal||S.pal;S.bg=P.bg||S.bg;S.multi=P.slots.length>1;if(S.multi)S.mslots=P.slots.map(x=>({...x}));else S.slots=[{...P.slots[0]}];const[w,h]=cmWH();S.w=Math.round(w*10)/10;S.h=Math.round(h*10)/10;S.mir=!!P.mir}
+async function reWizard(at){if(!P)return;if(!photo&&P.photo){await new Promise(r=>{const i=new Image();i.onload=()=>{setPhoto(i);r()};i.onerror=r;i.src=P.photo})}
+ if(!photo)return toast('У этой схемы нет исходного фото — начните новую');stateFromP();wzEdit={id:P.id,name:P.name,price:P.price,spare:P.spare,bag:P.bag,extra:P.extra};
+ const flow=wearFlow||P.wear?'wear':'photo';WZ={flow,i:0,g0:S.layout==='rand'?0:S.gap};const st=WSTEPS[flow];WZ.i=Math.max(0,st.indexOf(at||'colors'));wzRender();open('shWiz');toast('Меняйте что нужно — «Назад»/«Дальше». Фото и остальные настройки сохранены')}
+$('tuBack').onclick=()=>{close('shTune');const st=WSTEPS[WZ.flow]||WSTEPS.photo;wzEdit={id:P.id,name:P.name,price:P.price,spare:P.spare,bag:P.bag,extra:P.extra};WZ.i=st.length-1;wzRender();open('shWiz')};
+$('bReWiz').onclick=()=>reWizard('colors');
 $('bMir').onclick=()=>{if(!P)return;pushUndo();mirrorP();changed();toast(P.mir?'Выкладка отзеркалена':'Выкладка вернулась как было')};
 
 // ===== уменьшить расход: похожие цвета → один (тот, которого больше) =====
@@ -1609,10 +1624,10 @@ FABSET.wz=h=>{S.bg=h;wzRender()};
 
 // ===== пошаговая воронка: изделие → ткань → цвета → стразы → фото → размер → проверка цветов =====
 let WZ={flow:'wear',i:0};
-const WSTEPS={wear:['item','fabric','colors','stone','photo','size','layout'],photo:['colors','stone','photo','size','layout']};
-const WT={item:'На что наносим?',fabric:'Какая ткань?',photo:'Какой рисунок?',stone:'Какие стразы?',colors:'Какие цвета?',size:'Какой размер рисунка?',layout:'Как расположить стразы?'};
+const WSTEPS={wear:['item','fabric','colors','stone','photo','crop','size','layout'],photo:['colors','stone','photo','crop','size','layout']};
+const WT={item:'На что наносим?',fabric:'Какая ткань?',photo:'Какой рисунок?',stone:'Какие стразы?',colors:'Какие цвета?',size:'Какой размер рисунка?',layout:'Как расположить стразы?',crop:'Какую часть взять и убрать ли фон?'};
 const MPRE=[['2 размера',[2.1,2.9]],['3 размера',[2.1,2.9,4]],['4 размера',[2.1,2.9,4,4.8]]];
-function openWiz(flow){WZ={flow,i:0};wearFlow=flow==='wear';if(flow==='photo')S={...S,...PRESET.photo};else{const bg=S.bg;S={...S,...PRESET.wear,bg:bg==='#2b292c'?'#111111':bg}}WZ.g0=S.gap;wzRender();open('shWiz')}
+function openWiz(flow){wzEdit=null;S.mir=false;S.crop={x:0,y:0,w:1,h:1};WZ={flow,i:0};wearFlow=flow==='wear';if(flow==='photo')S={...S,...PRESET.photo};else{const bg=S.bg;S={...S,...PRESET.wear,bg:bg==='#2b292c'?'#111111':bg}}WZ.g0=S.gap;wzRender();open('shWiz')}
 // последний шаг мастера: расположение страз (по отзыву мамы 15.12)
 const WLAY=[['grid','Сетка','Ряды и столбцы ровно друг под другом. Классика для квадратных страз.'],['hexh','Соты горизонтальные','Каждый второй ряд сдвинут на полстраза — круглые ложатся плотнее, без дырок.'],['hexv','Соты вертикальные','То же, но сдвинут каждый второй столбец.'],['rand','Россыпью','Стразы слегка сдвинуты в случайные стороны — живой, «рассыпанный» вид. Между стразами оставлен зазор, чтобы не налезали.']];
 function layIcon(l){let o='';for(let y=0;y<4;y++)for(let x=0;x<5;x++){let cx=8+x*11,cy=7+y*10;if(l==='hexh'){cx+=y&1?5.5:0;cy=7+y*9.5}else if(l==='hexv'){cx=8+x*9.5;cy+=x&1?5:0}else if(l==='rand'){const h=hash(x*7+y*31);cx+=(h-.5)*5;cy+=(hash(x*13+y*5+99)-.5)*5}o+=l==='grid'?`<rect x="${cx-4.3}" y="${cy-4.3}" width="8.6" height="8.6" rx="1.2"/>`:`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${l==='rand'?3.6:4.6}"/>`}return`<svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true" style="fill:var(--acc);opacity:.85;flex:none">${o}</svg>`}
@@ -1670,19 +1685,67 @@ function wzColors(b){const L=[1,2,3,4,5,6,8,10,12,16,24,30],wear=WZ.flow==='wear
  const ki=$('wzK');ki.onchange=()=>{const v=Math.round(nv(ki.value));if(v>=1&&v<=60){S.k=v;wzColors(b)}else toast('Впишите число от 1 до 60')};
  const sk=$('wzSkip');if(sk)sk.onchange=()=>{S.skip=sk.checked?12:0}}
 function wzEst(){const sl=slotsOf(S),pitch=Math.max(...sl.map(s=>+s.mm))+(+S.gap||0),[c,r]=dims(S.w,S.h,S.layout,pitch);return{n:c*r,pitch}}
+// ===== шаг «Обрезка и фон»: рамка двигается мышкой/пальцем, «По краям рисунка», предпросмотр убранного фона =====
+function cropAsp(){const c=S.crop||{w:1,h:1},iw=photo?photo.naturalWidth||photo.width:1,ih=photo?photo.naturalHeight||photo.height:1;return(c.h*ih)/(c.w*iw)}
+function fitSizeToCrop(){const a=cropAsp();if(WZ.flow==='wear'){const ar=GARM[TRY.g].area;S.w=ar[2];S.h=Math.round(ar[2]*a*10)/10;if(S.h>ar[3]){S.h=ar[3];S.w=Math.round(ar[3]/a*10)/10}}else S.h=Math.round(S.w*a*10)/10}
+let crBg=null;
+function wzCrop(b){if(!photo){b.innerHTML='<p class="note">Сначала выберите фото.</p>';return}S.crop=S.crop||{x:0,y:0,w:1,h:1};
+ b.innerHTML=`<div style="position:relative;display:flex;justify-content:center"><canvas id="crCv" style="max-width:100%;touch-action:none;cursor:move;border-radius:8px"></canvas></div>
+ <div class="acts" style="margin:8px 0 4px"><button class="btn gh" id="crAll">Всё фото</button><button class="btn sec" id="crTrim">По краям рисунка</button></div>
+ <p class="note" style="margin-top:0">Тяните рамку за углы или за середину. Что за рамкой — в схему не попадёт. Размер дальше будет точно по пропорциям рамки.</p>
+ <div class="hrow"><span class="lbl">Убрать фон</span><div class="seg sm" id="crCut">${[['0','Нет'],['1','Слабо'],['2','Сильно']].map(([v,t])=>`<button class="chip${+S.cut===+v?' on':''}" data-c="${v}">${t}</button>`).join('')}</div></div>
+ <p class="note">Шашечки на картинке — там фон уберётся, страз не будет.</p>`;
+ const cv=$('crCv'),iw=photo.naturalWidth||photo.width,ih=photo.naturalHeight||photo.height,k=Math.min(1,Math.min((b.clientWidth||340)-4,560)/iw,Math.min(380,innerHeight*.45)/ih);cv.width=Math.round(iw*k);cv.height=Math.round(ih*k);
+ const x=cv.getContext('2d'),W=cv.width,H=cv.height;
+ // уменьшенная копия для предпросмотра фона
+ const sm=document.createElement('canvas'),q=Math.min(1,180/Math.max(iw,ih));sm.width=Math.max(1,Math.round(iw*q));sm.height=Math.max(1,Math.round(ih*q));sm.getContext('2d').drawImage(photo,0,0,sm.width,sm.height);const sd=sm.getContext('2d').getImageData(0,0,sm.width,sm.height).data;
+ function bgMask(){if(!(S.cut>0))return null;const c=S.crop,x0=Math.floor(c.x*sm.width),y0=Math.floor(c.y*sm.height),x1=Math.ceil((c.x+c.w)*sm.width),y1=Math.ceil((c.y+c.h)*sm.height),w=Math.max(1,x1-x0),h=Math.max(1,y1-y0),Lb=new Float32Array(w*h*3);
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=((y0+yy)*sm.width+x0+xx)*4,v=lab(sd[i],sd[i+1],sd[i+2]),j=(yy*w+xx)*3;Lb[j]=v[0];Lb[j+1]=v[1];Lb[j+2]=v[2]}
+  const tol=(S.cut===1?12:22)**2,B=[];for(let xx=0;xx<w;xx++)B.push(xx,(h-1)*w+xx);for(let yy=1;yy<h-1;yy++)B.push(yy*w,yy*w+w-1);
+  const bins={};let best=null;for(const i of B){const kk=Math.round(Lb[i*3]/10)+','+Math.round(Lb[i*3+1]/10)+','+Math.round(Lb[i*3+2]/10);const bb=bins[kk]||(bins[kk]=[0,0,0,0]);bb[0]++;bb[1]+=Lb[i*3];bb[2]+=Lb[i*3+1];bb[3]+=Lb[i*3+2];if(!best||bb[0]>best[0])best=bb}
+  const sc=[best[1]/best[0],best[2]/best[0],best[3]/best[0]],ok=i=>(Lb[i*3]-sc[0])**2+(Lb[i*3+1]-sc[1])**2+(Lb[i*3+2]-sc[2])**2<tol,m=new Uint8Array(w*h),st=[];
+  for(const i of B)if(!m[i]&&ok(i)){m[i]=1;st.push(i)}while(st.length){const j=st.pop(),xx=j%w,yy=(j/w)|0;for(const kk of[xx>0?j-1:-1,xx<w-1?j+1:-1,yy>0?j-w:-1,yy<h-1?j+w:-1])if(kk>=0&&!m[kk]&&ok(kk)){m[kk]=1;st.push(kk)}}return{m,w,h,x0,y0}}
+ crBg=bgMask();
+ function draw(){x.clearRect(0,0,W,H);x.drawImage(photo,0,0,W,H);const c=S.crop,rx=c.x*W,ry=c.y*H,rw=c.w*W,rh=c.h*H;
+  if(crBg){const{m,w,h,x0,y0}=crBg,cw=W/sm.width,ch=H/sm.height;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(m[yy*w+xx]){const px=(x0+xx)*cw,py=(y0+yy)*ch;x.fillStyle=((x0+xx+y0+yy)&1)?'#cfcfcf':'#f4f4f4';x.fillRect(px,py,cw+.5,ch+.5)}}
+  x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,W,ry);x.fillRect(0,ry+rh,W,H-ry-rh);x.fillRect(0,ry,rx,rh);x.fillRect(rx+rw,ry,W-rx-rw,rh);
+  x.strokeStyle='#ff1f7a';x.lineWidth=2;x.strokeRect(rx+1,ry+1,rw-2,rh-2);x.fillStyle='#ff1f7a';for(const[a,bb]of[[rx,ry],[rx+rw,ry],[rx,ry+rh],[rx+rw,ry+rh]]){x.fillRect(a-7,bb-7,14,14)}}
+ draw();
+ let drag=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+ cv.onpointerdown=e=>{const[px,py]=pt(e),c=S.crop,rx=c.x*W,ry=c.y*H,rw=c.w*W,rh=c.h*H,near=(a,bb)=>Math.abs(px-a)<20&&Math.abs(py-bb)<20;let mode=null;
+  if(near(rx,ry))mode='tl';else if(near(rx+rw,ry))mode='tr';else if(near(rx,ry+rh))mode='bl';else if(near(rx+rw,ry+rh))mode='br';else if(px>rx&&px<rx+rw&&py>ry&&py<ry+rh)mode='mv';else mode='new';
+  drag={mode,px,py,c:{...c}};if(mode==='new')drag.c={x:px/W,y:py/H,w:0,h:0};cv.setPointerCapture(e.pointerId);e.preventDefault()};
+ cv.onpointermove=e=>{if(!drag)return;const[px,py]=pt(e),dx=(px-drag.px)/W,dy=(py-drag.py)/H,c0=drag.c,mn=.03,cl=v=>Math.max(0,Math.min(1,v));let{x:cx,y:cy,w,h}=c0;
+  if(drag.mode==='mv'){cx=Math.max(0,Math.min(1-w,c0.x+dx));cy=Math.max(0,Math.min(1-h,c0.y+dy))}
+  else{let l=c0.x,t=c0.y,r=c0.x+c0.w,bt=c0.y+c0.h;const m=drag.mode;if(m==='new'){l=Math.min(c0.x,px/W);r=Math.max(c0.x,px/W);t=Math.min(c0.y,py/H);bt=Math.max(c0.y,py/H)}else{if(m[1]==='l')l=cl(Math.min(r-mn,c0.x+dx));if(m[1]==='r')r=cl(Math.max(l+mn,c0.x+c0.w+dx));if(m[0]==='t')t=cl(Math.min(bt-mn,c0.y+dy));if(m[0]==='b')bt=cl(Math.max(t+mn,c0.y+c0.h+dy))}cx=l;cy=t;w=r-l;h=bt-t}
+  S.crop={x:cx,y:cy,w:Math.max(.02,w),h:Math.max(.02,h)};crBg=null;draw()};
+ cv.onpointerup=cv.onpointercancel=()=>{if(!drag)return;drag=null;if(S.crop.w<.03||S.crop.h<.03)S.crop={x:0,y:0,w:1,h:1};fitSizeToCrop();crBg=bgMask();draw()};
+ $('crAll').onclick=()=>{S.crop={x:0,y:0,w:1,h:1};fitSizeToCrop();crBg=bgMask();draw()};
+ // «По краям рисунка»: цвет фона — самый частый по краю фото; рамка — по крайним точкам, которые от него отличаются
+ $('crTrim').onclick=()=>{const w=sm.width,h=sm.height,Lc=i=>lab(sd[i*4],sd[i*4+1],sd[i*4+2]),B=[];for(let xx=0;xx<w;xx++)B.push(xx,(h-1)*w+xx);for(let yy=0;yy<h;yy++)B.push(yy*w,yy*w+w-1);
+  const bins={};let best=null;for(const i of B){const v=Lc(i),kk=Math.round(v[0]/8)+','+Math.round(v[1]/8)+','+Math.round(v[2]/8),bb=bins[kk]||(bins[kk]=[0,v]);bb[0]++;if(!best||bb[0]>best[0])best=bb}
+  const bgc=best[1];let x0=w,y0=h,x1=-1,y1=-1;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const v=Lc(yy*w+xx);if(d2(v,bgc)>14*14){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}}
+  if(x1<0)return toast('Не нашла края рисунка — фон и рисунок слишком похожи');const pd=1;x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(w-1,x1+pd);y1=Math.min(h-1,y1+pd);
+  S.crop={x:x0/w,y:y0/h,w:(x1-x0+1)/w,h:(y1-y0+1)/h};fitSizeToCrop();crBg=bgMask();draw();toast('Рамка — точно по краям рисунка')};
+ $('crCut').onclick=e=>{const bb=e.target.closest('[data-c]');if(!bb)return;S.cut=+bb.dataset.c;document.querySelectorAll('#crCut [data-c]').forEach(z=>z.classList.toggle('on',z===bb));crBg=bgMask();draw()};
+ b.onclick=null}
 function wzRender(){const st=WSTEPS[WZ.flow],k=st[WZ.i],b=$('wzBody');$('wzT').textContent=WT[k];$('wzN').textContent=`Шаг ${WZ.i+1} из ${st.length}`;$('wzBar').style.width=((WZ.i+1)/st.length*100)+'%';
  $('wzBack').style.visibility=WZ.i?'visible':'hidden';const last=WZ.i===st.length-1;$('wzNext').textContent=last?'Создать схему':'Далее';
  if(k==='item'){b.innerHTML='<div class="wgrid">'+Object.entries(GARM).map(([g,o])=>`<button class="wcard${TRY.g===g?' on':''}" data-g="${g}"><b>${o.t}</b><small>зона ~${o.area[2]}×${o.area[3]} см</small></button>`).join('')+'</div>';b.onclick=e=>{const x=e.target.closest('[data-g]');if(!x)return;TRY.g=x.dataset.g;const a=GARM[TRY.g].area;S.w=a[2];S.h=a[3];wzRender()}}
  else if(k==='fabric'){b.innerHTML=`<div class="fabbig" style="background:${S.bg}"><span>${esc(fabName(S.bg))}</span></div><div class="seg">${bgChips(S.bg,'wz')}</div><p class="note">Нужен точный оттенок (например, зелёное платье)? Нажмите «Точный цвет…» — там базовые цвета и доводка.</p>`;b.onclick=e=>{const x=e.target.closest('[data-bg]');if(!x)return;S.bg=x.dataset.bg;wzRender()}}
- else if(k==='photo'){b.innerHTML=`<label class="wphoto">${photo?`<img src="${photo.src}" alt="Выбранное фото">`:'<span>Нажмите, чтобы выбрать фото или рисунок</span>'}<input type="file" accept="image/*" id="wzFile" class="phIn" hidden></label><div class="acts" style="margin:8px 0"><label class="btn gh phAlt">Файл: RAW, HEIC, WebP…<input type="file" id="wzFile2" class="phAll" hidden></label><button class="btn gh" id="wzRot">Повернуть ↻</button></div><div class="hrow"><span class="lbl">Убрать фон фото</span><div class="seg sm">${[['0','Нет'],['1','Слабо'],['2','Сильно']].map(([v,t])=>`<button class="chip${+S.cut===+v?' on':''}" data-c="${v}">${t}</button>`).join('')}</div></div>`;
-  const wzAfter=im=>{if(WZ.flow==='photo'){const a=im.naturalHeight/im.naturalWidth;S.h=Math.round(S.w*a)}else{const ar=GARM[TRY.g].area,a=im.naturalHeight/im.naturalWidth;S.w=ar[2];S.h=Math.round(ar[2]*a);if(S.h>ar[3]){S.h=ar[3];S.w=Math.round(ar[3]/a)}}wzRender()};
+ else if(k==='photo'){b.innerHTML=`<label class="wphoto">${photo?`<img src="${photo.src}" alt="Выбранное фото">`:'<span>Нажмите, чтобы выбрать фото или рисунок</span>'}<input type="file" accept="image/*" id="wzFile" class="phIn" hidden></label><div class="acts" style="margin:8px 0"><label class="btn gh phAlt">Файл: RAW, HEIC, WebP…<input type="file" id="wzFile2" class="phAll" hidden></label><button class="btn gh" id="wzRot">Повернуть ↻</button></div><p class="note">Дальше: выберите рамкой нужную часть и уберите фон.</p>`;
+  const wzAfter=im=>{S.crop={x:0,y:0,w:1,h:1};if(WZ.flow==='photo'){const a=im.naturalHeight/im.naturalWidth;S.h=Math.round(S.w*a)}else{const ar=GARM[TRY.g].area,a=im.naturalHeight/im.naturalWidth;S.w=ar[2];S.h=Math.round(ar[2]*a);if(S.h>ar[3]){S.h=ar[3];S.w=Math.round(ar[3]/a)}}wzRender()};
   photoInputs();$('wzFile').onchange=$('wzFile2').onchange=e=>{const f=e.target.files[0];e.target.value='';pickPhoto(f,wzAfter)};$('wzRot').onclick=()=>rotPhoto(wzAfter);
-  b.onclick=e=>{const x=e.target.closest('[data-c]');if(!x)return;S.cut=+x.dataset.c;wzRender()}}
+  b.onclick=null}
+ else if(k==='crop')wzCrop(b);
  else if(k==='stone')wzStone(b);
  else if(k==='colors')wzColors(b);
  else if(k==='layout')wzLayout(b);
- else if(k==='size'){const{n,pitch}=wzEst();b.innerHTML=`<div class="fl"><label>Ширина, см<input type="text" id="wzW" value="${cnum(S.w)}" min="2" max="200" inputmode="decimal"></label><label>Высота, см<input type="text" id="wzH" value="${cnum(S.h)}" min="2" max="200" inputmode="decimal"></label></div><button class="chip" id="wzAsp">Высота по пропорциям фото</button><p class="note">Шаг ${num(pitch)} мм · до <b>${fmt(n)}</b> страз.${WZ.flow==='wear'?' Для «'+GARM[TRY.g].t+'» обычно до '+GARM[TRY.g].area[2]+'×'+GARM[TRY.g].area[3]+' см.':''} После создания можно примерить и поменять размер.</p>`;
-  const upd=()=>{const e2=wzEst();b.querySelector('.note b').textContent=fmt(e2.n)};$('wzW').oninput=e=>{S.w=Math.max(2,Math.min(200,nv(e.target.value)||2));upd()};$('wzH').oninput=e=>{S.h=Math.max(2,Math.min(200,nv(e.target.value)||2));upd()};$('wzAsp').onclick=()=>{if(!photo)return toast('Сначала выберите фото');S.h=Math.round(S.w*photo.naturalHeight/photo.naturalWidth);wzRender()};b.onclick=null}
+ else if(k==='size'){const{n,pitch}=wzEst();b.innerHTML=`<div class="fl"><label>Ширина, см<input type="text" id="wzW" value="${cnum(S.w)}" min="2" max="200" inputmode="decimal"></label><label>Высота, см<input type="text" id="wzH" value="${cnum(S.h)}" min="2" max="200" inputmode="decimal"></label></div><label class="chk"><input type="checkbox" id="wzLock" ${S.lock!==false?'checked':''}> <span>Сохранять пропорции рисунка (ничего не обрежется)</span></label><p class="note">Шаг ${num(pitch)} мм · до <b>${fmt(n)}</b> страз.${WZ.flow==='wear'?' Для «'+GARM[TRY.g].t+'» обычно до '+GARM[TRY.g].area[2]+'×'+GARM[TRY.g].area[3]+' см.':''} После создания можно примерить и поменять размер.</p>`;
+  const upd=()=>{const e2=wzEst();b.querySelector('.note b').textContent=fmt(e2.n)};const ca=cropAsp(),lk=()=>S.lock!==false;
+  $('wzW').oninput=e=>{S.w=Math.max(2,Math.min(200,nv(e.target.value)||2));if(lk()){S.h=Math.round(S.w*ca*10)/10;$('wzH').value=cnum(S.h)}upd()};
+  $('wzH').oninput=e=>{S.h=Math.max(2,Math.min(200,nv(e.target.value)||2));if(lk()){S.w=Math.round(S.h/ca*10)/10;$('wzW').value=cnum(S.w)}upd()};
+  $('wzLock').onchange=e=>{S.lock=e.target.checked;if(S.lock){S.h=Math.round(S.w*ca*10)/10;$('wzH').value=cnum(S.h);upd()}};b.onclick=null}
  document.querySelectorAll('#wzBody [data-u]').forEach(x=>x.classList.toggle('on',x.dataset.u===UNIT))}
 $('wzBack').onclick=()=>{if(WZ.i>0){WZ.i--;wzRender()}};
 $('wzNext').onclick=async()=>{const st=WSTEPS[WZ.flow],k=st[WZ.i];if(k==='photo'&&!photo)return toast('Выберите фото или рисунок');
