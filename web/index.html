@@ -231,7 +231,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
 .fabx{border-style:dashed}
 .lib{display:grid;grid-template-columns:56px minmax(0,1fr) 34px 34px;gap:8px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;cursor:pointer}.lib.on{border-color:var(--acc);background:var(--acc2)}.lib img{width:56px;height:56px;object-fit:contain;border-radius:8px;background:var(--line)}.lib b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lib small{display:block;color:var(--mut);font-size:12px}.libin{width:100%;font:inherit;padding:6px}
 #fabPrev{height:76px;border-radius:14px;border:1px solid var(--line);display:grid;place-items:center}
-#fabGrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0}.fsw{width:100%;aspect-ratio:1;border-radius:9px;border:1px solid #0002}.fsw.on{outline:3px solid var(--acc);outline-offset:2px}
+#fabGrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0}.fsw{width:100%;aspect-ratio:1;border-radius:9px;border:1px solid #0002}.fsw.on{outline:3px solid var(--acc);outline-offset:2px}#fabSch .fsw{width:40px;flex:none}
 .fabr label{display:block;font-size:12px;color:var(--mut);margin-bottom:8px}.fabr input[type=range]{width:100%;height:16px;border-radius:8px;-webkit-appearance:none;appearance:none;margin-top:4px}
 #calCard{border:2px dashed var(--acc);border-radius:12px;margin:14px auto;display:grid;place-items:center;color:var(--mut);font-size:12px}
 .sw svg{display:block}
@@ -285,6 +285,9 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
   <button class="btn" id="cBrush">Рисовать этим цветом</button>
   <button class="btn sec" id="cRepl">Заменить цвет</button>
   <button class="btn sec" id="cMerge">Объединить с…</button>
+  <button class="btn sec" id="cPhoto">Подобрать страз пипеткой с фото</button>
+  <button class="btn sec" id="cRgb">Поправить цвет страза (RGB)</button>
+  <button class="btn gh" id="cRgbOff" style="display:none">Вернуть цвет каталога</button>
   <button class="btn gh" id="cHl">Подсветить на схеме</button>
   <button class="btn gh" id="cDel">Убрать со схемы</button>
  </div>
@@ -444,14 +447,14 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px sol
 </div></div>
 
 <div class="sheet" id="shFab"><div class="sh">
- <div class="shh"><h2>Цвета дьявольской точности</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="shh"><h2 id="fabTtl">Цвета дьявольской точности</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <div id="fabPrev"><span id="fabName"></span></div>
  <div id="fabGrid"></div>
- <h3>Пипетка</h3><div class="acts" style="margin-top:0"><button class="btn sec" id="fabEye">Пипетка с экрана</button><button class="btn sec" id="fabPhoto">Пипетка с фото</button></div>
+ <h3 id="fabGridH"></h3><h3>Пипетка</h3><div class="acts" style="margin-top:0"><button class="btn sec" id="fabEye">Пипетка с экрана</button><button class="btn sec" id="fabPhoto">Пипетка с фото</button></div>
  <div id="fabPhW" style="display:none"><p class="note">Нажмите на нужное место фото — цвет возьмётся оттуда.</p><canvas id="fabPh" style="display:block;max-width:100%;border-radius:10px;cursor:crosshair;touch-action:none"></canvas></div>
  <div id="fabSchW"><h3>Цвета схемы</h3><div class="seg" id="fabSch"></div></div>
  <div class="fabr"><label>Оттенок<input type="range" id="fabH" min="0" max="360" style="background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)"></label><label>Насыщенность<input type="range" id="fabS" min="0" max="100"></label><label>Светлота<input type="range" id="fabL" min="0" max="100"></label></div>
- <div class="fl"><label>Код цвета<input type="text" id="fabHex" maxlength="7" autocapitalize="characters"></label></div>
+ <div class="fl" style="grid-template-columns:repeat(4,minmax(0,1fr))"><label>R<input type="text" id="fabR" inputmode="numeric" maxlength="3"></label><label>G<input type="text" id="fabG" inputmode="numeric" maxlength="3"></label><label>B<input type="text" id="fabB" inputmode="numeric" maxlength="3"></label><label>Код<input type="text" id="fabHex" maxlength="7" autocapitalize="characters"></label></div>
  <button class="btn" id="fabOk" style="width:100%">Готово</button>
 </div></div>
 
@@ -527,7 +530,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2200)};
 
 // ===== палитра «Хрусталь» (термо-стразы), приблизительные экранные цвета =====
-const CRAW="CRY:Crystal:236,240,246;CAB:Crystal AB:214,222,240;WOP:White Opal:240,238,228;SIL:Silver:192,195,200;GLD:Gold:212,175,55;JET:Jet:18,18,22;BLK:Black Diamond:78,78,88;HEM:Hematite:96,99,108;GRY:Grey:150,150,155;LSI:Light Siam:205,22,45;SIA:Siam:150,10,28;BUR:Burgundy:100,20,38;ROS:Rose:240,120,160;LRO:Light Rose:250,182,202;FUC:Fuchsia:212,30,122;HYA:Hyacinth:232,92,22;SUN:Sun:255,166,0;LTO:Light Topaz:242,188,64;TOP:Topaz:212,124,24;LCT:Light Colorado Topaz:192,132,72;SMT:Smoked Topaz:112,76,42;LPE:Light Peach:250,202,172;SLK:Silk:244,214,196;CIT:Citrine:250,202,42;JON:Jonquil:255,236,122;PER:Peridot:152,202,52;OLI:Olivine:132,142,62;EME:Emerald:0,142,82;ERI:Erinite:42,170,132;AQU:Aquamarine:142,202,232;LSA:Light Sapphire:122,162,222;SAP:Sapphire:22,62,172;CAP:Capri Blue:0,92,162;MON:Montana:52,62,112;TAN:Tanzanite:112,92,172;LAM:Light Amethyst:192,152,212;AME:Amethyst:122,52,142;PUR:Purple Velvet:72,32,72";
+const CRAW="CRY:Crystal:236,240,246;CAB:Crystal AB:214,222,240;WOP:White Opal:240,238,228;SIL:Silver:192,195,200;GLD:Gold:212,175,55;JET:Jet:18,18,22;BLK:Black Diamond:78,78,88;HEM:Hematite:96,99,108;GRY:Grey:150,150,155;LSI:Light Siam:205,22,45;SIA:Siam:150,10,28;BUR:Burgundy:100,20,38;ROS:Rose:240,120,160;LRO:Light Rose:250,182,202;FUC:Fuchsia:212,30,122;HYA:Hyacinth:232,92,22;SUN:Sun:255,166,0;LTO:Light Topaz:242,188,64;TOP:Topaz:212,124,24;LCT:Light Colorado Topaz:192,132,72;SMT:Smoked Topaz:112,76,42;LPE:Light Peach:250,202,172;SLK:Silk:244,214,196;CIT:Citrine:250,202,42;JON:Jonquil:255,236,122;PER:Peridot:152,202,52;OLI:Olivine:132,142,62;EME:Emerald:0,142,82;ERI:Erinite:42,170,132;AQU:Aquamarine:142,202,232;LSA:Light Sapphire:122,162,222;SAP:Sapphire:22,62,172;CAP:Capri Blue:0,92,162;MON:Montana:52,62,112;TAN:Tanzanite:112,92,172;LAM:Light Amethyst:192,152,212;AME:Amethyst:122,52,142;PUR:Purple Velvet:72,32,72;BZI:Blue Zircon:20,150,185;IND:Indicolite:60,140,150;TUR:Turquoise:40,180,185;LTU:Light Turquoise:120,205,205;AQB:Aqua Bohemica:140,210,225;CBO:Caribbean Blue Opal:100,175,205;PAC:Pacific Opal:50,125,155;ABO:Air Blue Opal:150,190,225;LAZ:Light Azore:175,205,235;COB:Cobalt:25,45,150;MAJ:Majestic Blue:25,35,105;ELB:Electric Blue:0,110,200";
 const CR=CRAW.split(';').map(s=>{const[c,n,v]=s.split(':');const[r,g,b]=v.split(',').map(Number);return{code:c,name:n,r,g,b,L:lab(r,g,b)}});
 DMC.forEach(d=>d.name='DMC '+d.code);
 const PALS={dmc:DMC,cr:CR},PBY={dmc:DBY,cr:{}},PNAME={dmc:'DMC (алмазная мозаика)',cr:'Хрусталь (термо-стразы)'};CR.forEach(d=>PBY.cr[d.code]=d);
@@ -535,7 +538,10 @@ const PALS={dmc:DMC,cr:CR},PBY={dmc:DBY,cr:{}},PNAME={dmc:'DMC (алмазная
 let UPALS=[];
 function regPals(){try{UPALS=JSON.parse(localStorage.getItem('strazo.pals'))||[]}catch(e){UPALS=[]}
  for(const k of Object.keys(PALS))if(k[0]==='u'){delete PALS[k];delete PBY[k];delete PNAME[k]}
- for(const p of UPALS){PALS[p.id]=p.items.map(it=>({...it,L:lab(it.r,it.g,it.b)}));PBY[p.id]={};PALS[p.id].forEach(d=>PBY[p.id][d.code]=d);PNAME[p.id]=p.name}}
+ for(const p of UPALS){PALS[p.id]=p.items.map(it=>({...it,L:lab(it.r,it.g,it.b)}));PBY[p.id]={};PALS[p.id].forEach(d=>PBY[p.id][d.code]=d);PNAME[p.id]=p.name}applyFix()}
+// поправки «так выглядит мой страз»: {'палитра|код':[r,g,b]}; исходный цвет каталога хранится в d._o
+let FIX={};try{FIX=JSON.parse(localStorage.getItem('strazo.fix'))||{}}catch(e){FIX={}}
+function applyFix(){for(const k of Object.keys(PALS))for(const d of PALS[k]){const f=FIX[k+'|'+d.code];if(f&&!d._o)d._o=[d.r,d.g,d.b];const v=f||d._o;if(v){[d.r,d.g,d.b]=v;d.L=lab(d.r,d.g,d.b)}if(!f)delete d._o}}
 regPals();
 const palOpts=sel=>Object.keys(PALS).map(k=>`<option value="${k}"${k===sel?' selected':''}>${esc(k[0]==='u'?'Поставщик: '+PNAME[k]:PNAME[k])}</option>`).join('');
 
@@ -663,7 +669,8 @@ async function generate(img,opt,onp){
  if(opt.bw){const ch=dm=>Math.hypot(dm.L[1],dm.L[2]),nt=PL.filter(dm=>ch(dm)<1.8);PL=nt.length>=K?nt:PL.slice().sort((a,b)=>ch(a)-ch(b)).slice(0,Math.max(K,6))}
  if(K===1&&opt.bw){// один цвет: самый контрастный к ткани (на тёмной — светлый, на светлой — тёмный)
   const bc=hex2(opt.bg),bL=lab(bc.r,bc.g,bc.b)[0],best=PL.slice().sort((a,b)=>Math.abs(b.L[0]-bL)-Math.abs(a.L[0]-bL))[0];C.length=0;C.push(best.L.slice())}
- for(const c of C){const s=PL.map(dm=>[d2(c,dm.L),dm]).sort((a,b)=>a[0]-b[0]);for(const[,dm]of s){if(!used.has(dm.code)){used.add(dm.code);chosen.push(dm);break}}}
+ // если ближайший цвет палитры уже занят, а следующий свободный дальше на ΔE > 10 — центр сливается с занятым (иначе получались бледные «соседи»)
+ for(const c of C){const s=PL.map(dm=>[d2(c,dm.L),dm]).sort((a,b)=>a[0]-b[0]),d0=Math.sqrt(s[0][0]);for(const[dd,dm]of s){if(used.has(dm.code))continue;if(chosen.length&&Math.sqrt(dd)>d0+10)break;used.add(dm.code);chosen.push(dm);break}}
  const cells=new Uint16Array(n);
  for(let i=0;i<n;i++){if(empty[i]){cells[i]=EMPTY;continue}const p=[L[i*3],L[i*3+1],L[i*3+2]];let b=0,bd=1e18;for(let k=0;k<chosen.length;k++){const dd=d2(p,chosen[k].L);if(dd<bd){bd=dd;b=k}}cells[i]=b}
  // рефлекс: страз отражает соседей — видимый цвет ≈ 75 % свой + 25 % средний соседей; подбираем страз так, чтобы ВИДИМЫЙ цвет был ближе к фото
@@ -896,10 +903,13 @@ document.addEventListener('pointerdown',e=>{const h=e.target.closest('.sh .shh')
  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))s.classList.remove('on')}));
 let colI=-1;
-function openCol(i){colI=i;const c=P.colors[i];$('cSw').style.background=rgb(c);$('cSw').innerHTML=markSVG(mkOf(c,i),txtOn(c),22);$('cSw').style.color=txtOn(c);$('cTtl').textContent=lbl(c);const bz=bySz(i);$('cInfo').textContent=`${fmt(counts[i])} страз · ${(counts[i]/Math.max(1,totalStones())*100).toFixed(1)}% схемы${bz?' · '+bz:''}`;$('cPrice').value=cnum(c.price??'');$('cHl').textContent=hl===i?'Снять подсветку':'Подсветить на схеме';open('shCol')}
+function openCol(i){colI=i;const c=P.colors[i];$('cSw').style.background=rgb(c);$('cSw').innerHTML=markSVG(mkOf(c,i),txtOn(c),22);$('cSw').style.color=txtOn(c);$('cTtl').textContent=lbl(c);const bz=bySz(i);$('cInfo').textContent=`${fmt(counts[i])} страз · ${(counts[i]/Math.max(1,totalStones())*100).toFixed(1)}% схемы${bz?' · '+bz:''}`;$('cPrice').value=cnum(c.price??'');$('cHl').textContent=hl===i?'Снять подсветку':'Подсветить на схеме';$('cRgbOff').style.display=FIX[curPal()+'|'+c.code]?'':'none';$('cPhoto').style.display=(photo||P.photo)?'':'none';open('shCol')}
 $('cBrush').onclick=()=>{brushCode=P.colors[colI].code;curUI();setTool('brush');close('shCol')};
 $('cRepl').onclick=()=>{const i=colI;close('shCol');openPick('Заменить '+lbl(P.colors[i])+' на…',P.colors[i],code=>{pushUndo();replaceColor(i,code);changed();toast('Цвет заменён')})};
 $('cMerge').onclick=()=>{const i=colI;close('shCol');openPick('Объединить '+lbl(P.colors[i])+' с…',P.colors[i],code=>{pushUndo();mergeInto(i,colorIdx(code));changed();toast('Цвета объединены')},true)};
+$('cPhoto').onclick=()=>{const i=colI;close('shCol');openFab(hexOf(P.colors[i]),h=>{const q=hex2(h);openPick('Страз, ближайший к цвету с фото',{...q,code:null},code=>{pushUndo();replaceColor(i,code);changed();toast('Цвет заменён')})},'stone')};
+$('cRgb').onclick=()=>{const i=colI,c=P.colors[i],pal=curPal();close('shCol');openFab(hexOf(c),h=>{const q=hex2(h);FIX[pal+'|'+c.code]=[q.r,q.g,q.b];ls.set('strazo.fix',JSON.stringify(FIX));applyFix();P.colors.forEach(x=>{if(x.code===c.code){x.r=q.r;x.g=q.g;x.b=q.b}});dirty=true;changed();toast('Цвет страза поправлен — так он будет и в новых схемах')},'rgb')};
+$('cRgbOff').onclick=()=>{const c=P.colors[colI],pal=curPal();delete FIX[pal+'|'+c.code];ls.set('strazo.fix',JSON.stringify(FIX));applyFix();const d=byCode(c.code);if(d)P.colors.forEach(x=>{if(x.code===c.code){x.r=d.r;x.g=d.g;x.b=d.b}});close('shCol');dirty=true;changed();toast('Вернули цвет каталога')};
 $('cHl').onclick=()=>{hl=hl===colI?-1:colI;dirty=true;req();renderPanels();close('shCol')};
 $('cDel').onclick=()=>{pushUndo();for(let k=0;k<P.cells.length;k++)if(P.cells[k]===colI)P.cells[k]=EMPTY;close('shCol');changed();toast('Эти места стали пустыми')};
 $('cPrice').addEventListener('input',e=>{P.colors[colI].price=e.target.value===''?null:nv(e.target.value);renderPanels();save()});
@@ -1662,18 +1672,22 @@ const FABSET={};let fabCb=null,fabHex='#111111';
 function hex2hsl(h){const{r,g,b}=hex2(h),R=r/255,G=g/255,B=b/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),l=(mx+mn)/2;let hh=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);hh=mx===R?(G-B)/d+(G<B?6:0):mx===G?(B-R)/d+2:(R-G)/d+4;hh*=60}return[Math.round(hh),Math.round(s*100),Math.round(l*100)]}
 function hsl2hex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return'#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}
 const fabName=h=>{const L=lab(...Object.values(hex2(h)));let b=null,bd=1e9;for(const[n,c]of FABC){const dd=d2(L,lab(...Object.values(hex2(c))));if(dd<bd){bd=dd;b=n}}return(bd<30?'':'≈ ')+b};
-function fabUI(src){const[h,s,l]=hex2hsl(fabHex);$('fabPrev').style.background=fabHex;$('fabName').textContent=fabName(fabHex);if(src!=='hex'&&document.activeElement!==$('fabHex'))$('fabHex').value=fabHex.toUpperCase();
+function fabUI(src){const[h,s,l]=hex2hsl(fabHex);$('fabPrev').style.background=fabHex;$('fabName').textContent=fabMode?'':fabName(fabHex);if(src!=='rgb'){const q=hex2(fabHex);$('fabR').value=q.r;$('fabG').value=q.g;$('fabB').value=q.b}if(src!=='hex'&&document.activeElement!==$('fabHex'))$('fabHex').value=fabHex.toUpperCase();
  if(src!=='sl'){$('fabH').value=h;$('fabS').value=s;$('fabL').value=l}$('fabS').style.background=`linear-gradient(90deg,${hsl2hex(+$('fabH').value,0,+$('fabL').value)},${hsl2hex(+$('fabH').value,100,+$('fabL').value)})`;$('fabL').style.background=`linear-gradient(90deg,#000,${hsl2hex(+$('fabH').value,+$('fabS').value,50)},#fff)`;
  $('fabGrid').querySelectorAll('[data-fc]').forEach(b=>b.classList.toggle('on',b.dataset.fc===fabHex))}
-function openFab(cur,cb){fabCb=cb;fabHex=(cur||'#111111').toLowerCase();$('fabGrid').innerHTML=FABC.map(([n,c])=>`<button class="fsw" data-fc="${c}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('');
+let fabMode='';// '' — ткань; 'stone' — цвет страза (без сетки тканей, фото сразу открыто)
+function openFab(cur,cb,mode){fabMode=mode||'';fabCb=cb;fabHex=(cur||'#111111').toLowerCase();$('fabGrid').innerHTML=FABC.map(([n,c])=>`<button class="fsw" data-fc="${c}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('');
  $('fabPhW').style.display='none';$('fabEye').style.display=window.EyeDropper?'':'none';$('fabPhoto').style.display=(photo||(P&&P.photo))?'':'none';
- const hx=c=>'#'+[c.r,c.g,c.b].map(v=>v.toString(16).padStart(2,'0')).join('');$('fabSchW').style.display=P&&P.colors.length?'':'none';if(P)$('fabSch').innerHTML=P.colors.map(c=>`<button class="fsw" data-fc="${hx(c)}" style="background:${rgb(c)}" title="${esc(lbl(c))}" aria-label="${esc(lbl(c))}"></button>`).join('');fabUI();open('shFab')}
+ const hx=c=>'#'+[c.r,c.g,c.b].map(v=>v.toString(16).padStart(2,'0')).join('');$('fabSchW').style.display=P&&P.colors.length?'':'none';if(P)$('fabSch').innerHTML=P.colors.map(c=>`<button class="fsw" data-fc="${hx(c)}" style="background:${rgb(c)}" title="${esc(lbl(c))}" aria-label="${esc(lbl(c))}"></button>`).join('');
+ $('fabGrid').style.display=fabMode?'none':'';$('fabName').style.display=fabMode?'none':'';$('fabTtl').textContent=fabMode==='stone'?'Цвет с фото':fabMode==='rgb'?'Как выглядит ваш страз':'Цвета дьявольской точности';fabUI();open('shFab');if(fabMode==='stone'&&$('fabPhoto').style.display!=='none')$('fabPhoto').click()}
+const hexOf=c=>'#'+[c.r,c.g,c.b].map(v=>(+v|0).toString(16).padStart(2,'0')).join('');
 $('fabSch').onclick=e=>{const b=e.target.closest('[data-fc]');if(!b)return;fabHex=b.dataset.fc;fabUI()};
 $('fabEye').onclick=async()=>{try{const r=await new EyeDropper().open();if(r&&r.sRGBHex){fabHex=r.sRGBHex.toLowerCase();fabUI()}}catch(e){}};
 $('fabPhoto').onclick=()=>{const im=photo||(()=>{const i=new Image();i.src=P.photo;return i})(),cv=$('fabPh'),w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(!w)return toast('Фото ещё загружается');const k=Math.min(1,520/w,360/h);cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);$('fabPhW').style.display=''};
 $('fabPh').addEventListener('pointerdown',e=>{const cv=e.currentTarget,r=cv.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*cv.width/r.width),y=Math.round((e.clientY-r.top)*cv.height/r.height),d=cv.getContext('2d').getImageData(Math.max(0,x-2),Math.max(0,y-2),5,5).data;let R0=0,G0=0,B0=0,n=0;for(let i=0;i<d.length;i+=4){R0+=d[i];G0+=d[i+1];B0+=d[i+2];n++}fabHex='#'+[R0,G0,B0].map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('');fabUI()});
 $('fabGrid').onclick=e=>{const b=e.target.closest('[data-fc]');if(!b)return;fabHex=b.dataset.fc;fabUI()};
 ['fabH','fabS','fabL'].forEach(id=>$(id).oninput=()=>{fabHex=hsl2hex(+$('fabH').value,+$('fabS').value,+$('fabL').value);fabUI('sl')});
+['fabR','fabG','fabB'].forEach(id=>$(id).oninput=()=>{const v=['fabR','fabG','fabB'].map(k=>Math.max(0,Math.min(255,Math.round(nv($(k).value)))));fabHex='#'+v.map(x=>x.toString(16).padStart(2,'0')).join('');fabUI('rgb')});
 $('fabHex').oninput=e=>{const v=e.target.value.trim();if(/^#?[0-9a-f]{6}$/i.test(v)){fabHex=('#'+v.replace('#','')).toLowerCase();fabUI('hex')}};
 $('fabOk').onclick=()=>{close('shFab');fabCb&&fabCb(fabHex)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fab]');if(!b)return;const k=b.dataset.fab,cur=b.dataset.cur;if(FABSET[k])openFab(cur,FABSET[k])});
